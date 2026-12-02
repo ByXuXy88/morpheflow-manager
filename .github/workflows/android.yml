@@ -23,10 +23,13 @@ jobs:
           java-version: '21'
       - name: Preparar SDK Android
         run: |
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          sdk_manager="$sdk_root/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$sdk_manager"
           set +o pipefail
-          yes | sdkmanager --licenses > /dev/null
+          yes | "$sdk_manager" --licenses > /dev/null
           set -o pipefail
-          sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+          "$sdk_manager" 'platforms;android-36' 'build-tools;36.0.0'
       - name: Comprobar contenido público
         run: python3 scripts/check-public-source.py
       - name: Compilar y analizar
