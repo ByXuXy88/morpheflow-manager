@@ -1,0 +1,22 @@
+name: Informar de un fallo
+description: Explica qué ocurrió sin incluir datos privados.
+body:
+  - type: markdown
+    attributes:
+      value: No adjuntes tokens, claves, contraseñas, copias completas ni URLs privadas con credenciales.
+  - type: input
+    id: version
+    attributes:
+      label: Versión de Manager y Android
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos, resultado esperado y resultado observado
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Mensaje del error sin datos privados

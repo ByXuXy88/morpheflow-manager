@@ -1,0 +1,31 @@
+# Preguntas frecuentes
+
+## ¿Hay que trasladar el repositorio de automatización?
+
+No. El código de Manager puede ser público; tus perfiles, la firma y las publicaciones de automatización siguen en tu repositorio privado. Conserva el que ya funciona.
+
+## ¿Por qué Morphe muestra parches antiguos si la app está actualizada?
+
+Hay tres cosas distintas: el historial del último parcheo realizado en Morphe, los archivos de parches disponibles en sus fuentes y el APK que realmente está instalado. Una actualización llegada por Obtainium puede cambiar el APK sin actualizar ese historial.
+
+Estado real de los parches compara hash y certificado del APK con el manifiesto de publicación y consulta por separado la versión estable de cada fuente. No reescribe el historial de Morphe ni actualiza por sí solo sus archivos de parches. Si vas a parchear manualmente en Morphe, actualiza sus fuentes antes.
+
+## ¿Los parches de Flow son diferentes?
+
+Con la misma fuente, versión, selección y opciones se usan los mismos parches. La diferencia es el proceso y el momento de comprobación. Fuentes distintas, versiones preliminares u opciones distintas pueden dar resultados diferentes.
+
+## ¿Cada cuánto se actualiza?
+
+El motor incluido está configurado cada seis horas. Morphe tiene su frecuencia de copia, Android programa la lectura de Flow cada 15 minutos y Obtainium comprueba por su cuenta. Ninguno de estos intervalos es un máximo garantizado. GitHub puede retrasar o descartar tareas programadas y Android puede aplazar trabajos.
+
+## ¿Se añaden todos los parches nuevos automáticamente?
+
+No. El motor actualiza las fuentes y conserva tu selección. Un parche desaparecido, una opción inválida, otra firma o una incompatibilidad detienen la actualización. Las apps nuevas requieren la comprobación inicial y tu decisión de automatizarlas.
+
+## ¿Por qué GitHub permite consultar pero no guardar?
+
+Consultar no demuestra permiso de escritura. Comprueba caducidad, acceso al repositorio correcto y Contents de lectura y escritura. Para preparar workflows también se necesita Workflows de escritura. La ayuda de la app distingue estos casos. No pegues tokens ni capturas de credenciales en incidencias.
+
+## ¿Hace falta pagar ChatGPT o mantener el PC encendido?
+
+No. La app y GitHub Actions realizan el flujo configurado. GitHub aplica la cuota y facturación de tu cuenta; revisa sus límites, especialmente en repositorios privados. Obtainium y Shizuku realizan la parte de instalación en Android.

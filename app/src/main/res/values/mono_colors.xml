@@ -1,0 +1,6 @@
+<resources>
+    <color name="flow_neutral_primary">#494950</color>
+    <color name="flow_neutral_on_primary">#FFFFFF</color>
+    <color name="flow_neutral_container">#E1E1E6</color>
+    <color name="flow_neutral_on_container">#202024</color>
+</resources>

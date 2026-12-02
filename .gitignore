@@ -1,0 +1,15 @@
+.gradle/
+.android/
+**/build/
+local.properties
+.idea/
+*.iml
+*.apk
+*.aab
+*.jks
+*.keystore
+*.p12
+!app/src/androidTest/assets/synthetic-signing.p12
+.env
+__pycache__/
+*.pyc
