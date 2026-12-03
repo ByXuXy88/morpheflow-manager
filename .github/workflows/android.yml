@@ -21,6 +21,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: gradle
+          cache-dependency-path: |
+            build.gradle
+            settings.gradle
+            app/build.gradle
+            gradle/wrapper/gradle-wrapper.properties
       - name: Preparar SDK Android
         run: |
           sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
