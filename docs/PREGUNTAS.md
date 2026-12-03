@@ -56,11 +56,11 @@ Una app nueva necesita comprobar su original, firma y selección antes de automa
 
 ## ¿La sección Fuentes se rellena sola?
 
-Sí. «Parches de tus apps» lee los perfiles activos de tu repositorio y agrupa sus fuentes y parches elegidos. Las apps pausadas o por preparar quedan fuera. Toca una fuente y después una app para ver su selección guardada o abrir «Estado real del APK».
+Sí. «Parches de tus apps» lee los perfiles activos de tu repositorio y agrupa sus fuentes y parches elegidos. Las apps pausadas o por preparar quedan fuera. Toca una fuente para desplegar sus detalles y pulsa «Parches» o «Aplicaciones». La lista agrupa solo los parches elegidos por app. La comprobación de lo instalado sigue en la ficha de cada app.
 
 Compara la última fuente estable con las fuentes declaradas en cada publicación verificable. Un informe antiguo o incompleto aparece sin verificación; no se deducen los parches del APK a partir de su número de versión. Una versión nueva de fuente puede producir exactamente el mismo APK para tu selección.
 
-Se comprueba al cambiar los perfiles, al abrir la sección si ha pasado una hora y, con la carpeta de Morphe conectada, en el trabajo de fondo de Android con ese mismo intervalo orientativo. Puedes usar «Comprobar fuentes». Android y la conexión pueden retrasarlo; la fecha indica la última consulta. Esto no acelera el horario de GitHub ni descarga fuentes dentro de Morphe.
+Se comprueba al cambiar los perfiles, al abrir la sección si ha pasado una hora y, con la carpeta de Morphe conectada, en el trabajo de fondo de Android con ese mismo intervalo orientativo. Puedes usar «Comprobar fuentes». Android y la conexión pueden retrasarlo. La fecha junto a la versión es la publicación estable de la fuente. Esto no acelera el horario de GitHub ni descarga fuentes dentro de Morphe.
 
 Las fuentes guardadas a mano se mantienen aparte como enlaces para Morphe. Guardar una fuente no activa ninguna app ni añade todos sus parches.
 
@@ -82,3 +82,12 @@ Necesitas la carpeta de Morphe conectada, acceso a Internet, Contents de escritu
 La solicitud no contiene credenciales ni datos del dispositivo. Puede consumir minutos de GitHub al iniciar una compilación. «Solicitud enviada» significa que se ha guardado, no que la actualización esté compilada o instalada: revisa GitHub y Obtainium para esas fases.
 
 Cambiar de repositorio no traslada el consentimiento. Desactivarlo detiene nuevas solicitudes; una compilación ya iniciada puede continuar. El horario nativo de GitHub se mantiene. No requiere otra cuenta, un servicio externo ni el PC encendido.
+
+
+## ¿Los iconos y las descripciones son los mismos que en Morphe?
+
+Se muestra el avatar público de cada fuente, su nombre, la última versión estable y su fecha. Las tarjetas se despliegan dentro de la lista. «Parches» abre una vista por aplicación con búsqueda, filtros y definiciones de opciones, siguiendo la presentación de Morphe.
+
+Las descripciones y versiones compatibles se leen del catálogo público `patches-list.json`, solo si declara la misma versión de la fuente. Algunas etiquetas de release contienen el catálogo anterior: en ese caso se consulta también la rama principal y se vuelve a exigir que la versión coincida. No se ejecuta código de parches en el móvil para mostrar esta información.
+
+Si el autor no publica un catálogo compatible o la descarga falla, se conserva el nombre seleccionado y se indica que falta la descripción. El texto se muestra en el idioma original del autor; no se atribuye a Morphe una traducción que no se ha obtenido. Las opciones muestran sus definiciones públicas, sin revelar ni modificar tus valores guardados.

@@ -44,7 +44,7 @@ final class SourceCatalog {
         JSONArray out=new JSONArray();
         for(JSONObject g:groups.values()){
             JSONObject latest=null;
-            try{latest=releases.read(g.getString("repository"));g.put("latest",GitHubClient.stablePatchBundleVersion(latest));}catch(Exception unavailable){if(unavailable instanceof InterruptedException)throw unavailable;g.put("unavailable",true);}
+            try{latest=releases.read(g.getString("repository"));g.put("latest",GitHubClient.stablePatchBundleVersion(latest)).put("published_at",latest.optString("published_at"));}catch(Exception unavailable){if(unavailable instanceof InterruptedException)throw unavailable;g.put("unavailable",true);}
             JSONArray apps=g.getJSONArray("apps");int changed=0,unverified=0;
             for(int i=0;i<apps.length();i++){
                 JSONObject app=apps.getJSONObject(i),built=app.optJSONObject("built");String state="unverified";
@@ -70,6 +70,7 @@ final class SourceCatalog {
             if(GitHubClient.repository(repo)!=null&&token.isEmpty())throw new GitHubClient.GitHubFailure("Conecta GitHub para consultar tus fuentes.");
             JSONArray entries=connected?GitHubClient.automationProfiles(repo,token):new JSONArray(),published=connected?PublishedBuild.releases(repo,token):new JSONArray();
             JSONArray result=collect(entries,entry->{if(Thread.currentThread().isInterrupted()||System.nanoTime()>deadline)throw new InterruptedException();return PublishedBuild.latestFromReleases(repo,entry.getString("file"),entry.getJSONObject("profile"),token,published);},source->{if(Thread.currentThread().isInterrupted()||System.nanoTime()>deadline)throw new InterruptedException();return PublicPatchRelease.latest(source);});
+            SourceAppearance.enrich(c,result);
             if(repo.equals(AppCatalog.repository(c)))p.edit().putString("repository",repo).putString("sources",result.toString()).putBoolean("success",true).putBoolean("connected",connected).putLong("checked",System.currentTimeMillis()).commit();
         }catch(Exception error){if(repo.equals(AppCatalog.repository(c))){SharedPreferences.Editor edit=p.edit();if(!repo.equals(p.getString("repository","")))edit.putString("sources","[]").remove("checked").putBoolean("connected",false);edit.putString("repository",repo).putBoolean("success",false).putString("problem_topic",TroubleshootingActivity.topic(error)).commit();}}
         finally{p.edit().putBoolean("running",false).commit();queued.set(false);if(again.getAndSet(false))refresh(c,true);}

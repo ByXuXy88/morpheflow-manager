@@ -60,6 +60,8 @@ public final class MainActivity extends AppCompatActivity {
     private LinearLayout activePage;
     private FlowBottomNavigation bottomNavigation;
     private androidx.dynamicanimation.animation.SpringAnimation pageMotion;
+    private TextView sourceCountHeader;
+    private final SharedPreferences.OnSharedPreferenceChangeListener sourceCountChanged=(p,k)->{if("sources".equals(k)||"repository".equals(k))runOnUiThread(()->{if(sourceCountHeader!=null){int count=SourceCatalog.known(this).length();sourceCountHeader.setText(count+(count==1?" fuente automática":" fuentes automáticas"));}});};
     private int renderedTab=-1;
     private boolean renderedMain;
     private final androidx.activity.OnBackPressedCallback backHandler = new androidx.activity.OnBackPressedCallback(false) {
@@ -75,7 +77,7 @@ public final class MainActivity extends AppCompatActivity {
         FlowStyle.apply(this);
         super.onCreate(savedInstanceState);
         preferences = getSharedPreferences(PREFS, MODE_PRIVATE);
-        MorpheBridge.prefs(this).registerOnSharedPreferenceChangeListener(bridgeChanged);
+        MorpheBridge.prefs(this).registerOnSharedPreferenceChangeListener(bridgeChanged);SourceCatalog.prefs(this).registerOnSharedPreferenceChangeListener(sourceCountChanged);
         getOnBackPressedDispatcher().addCallback(this,backHandler);
         if (savedInstanceState != null) {
             tab = savedInstanceState.getInt("tab",1);
@@ -101,7 +103,7 @@ public final class MainActivity extends AppCompatActivity {
     private void render() {
         design = new FlowStyle(this);
         backHandler.setEnabled(!section.isEmpty() || tab != 1);
-        sourceList = null; feedList = null; githubBadge = null; automationBadge = null; bridgeBadge=null;
+        sourceCountHeader=null;sourceList = null; feedList = null; githubBadge = null; automationBadge = null; bridgeBadge=null;
         if(screenRoot==null){
             screenRoot=new FlowBackground(this,design);
             WindowInsetsCompat currentInsets=ViewCompat.getRootWindowInsets(getWindow().getDecorView());
@@ -126,17 +128,21 @@ public final class MainActivity extends AppCompatActivity {
         LinearLayout toolbar=new LinearLayout(this);toolbar.setGravity(Gravity.CENTER_VERTICAL);toolbar.setPadding(dp(16),dp(8),dp(16),dp(8));
         if(!section.isEmpty()) toolbar.addView(iconButton("back","Atrás",v->{section="";render();}),new LinearLayout.LayoutParams(dp(48),dp(48)));
         String title=!section.isEmpty()?section:tab==0?"Fuentes":tab==1?"MorpheFlow":"Ajustes";
+        boolean sourcesHeader=tab==0&&section.isEmpty();
         TextView titleView=tab==1&&section.isEmpty()?new FlowWordmark(this):text(title,26,design.ink,true);titleView.setTextColor(design.ink);titleView.setMaxLines(1);
         androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(titleView,18,26,1,android.util.TypedValue.COMPLEX_UNIT_SP);
-        toolbar.addView(titleView,new LinearLayout.LayoutParams(0,dp(64),1));
+        if(sourcesHeader){
+            toolbar.setPadding(dp(16),dp(16),dp(16),dp(16));LinearLayout titles=column();androidx.core.widget.TextViewCompat.setAutoSizeTextTypeWithDefaults(titleView,0);titleView.setTextSize(26);titleView.setIncludeFontPadding(false);titles.addView(titleView,new LinearLayout.LayoutParams(-1,dp(32)));int count=SourceCatalog.known(this).length();TextView countView=text(count+(count==1?" fuente automática":" fuentes automáticas"),14,design.muted,false);sourceCountHeader=countView;countView.setIncludeFontPadding(false);titles.addView(countView,new LinearLayout.LayoutParams(-1,dp(20)));toolbar.addView(titles,new LinearLayout.LayoutParams(0,-2,1));
+        }else toolbar.addView(titleView,new LinearLayout.LayoutParams(0,dp(64),1));
         LinearLayout.LayoutParams searchParams=new LinearLayout.LayoutParams(dp(44),dp(44));searchParams.setMarginStart(dp(6));
-        toolbar.addView(iconButton("search",tab==2?"Buscar ajustes":"Buscar",v->search()),searchParams);
+        if(!sourcesHeader)toolbar.addView(iconButton("search",tab==2?"Buscar ajustes":"Buscar",v->search()),searchParams);
         if(tab<2 && section.isEmpty()) {
-            LinearLayout.LayoutParams sortParams=new LinearLayout.LayoutParams(dp(44),dp(44));sortParams.setMarginStart(dp(6));
+            LinearLayout.LayoutParams sortParams=new LinearLayout.LayoutParams(dp(sourcesHeader?40:44),dp(sourcesHeader?40:44));sortParams.setMarginStart(dp(sourcesHeader?8:6));
             toolbar.addView(iconButton("sort","Ordenar",v->{reverseSort=!reverseSort;render();}),sortParams);
-            LinearLayout.LayoutParams addParams=new LinearLayout.LayoutParams(dp(44),dp(44));addParams.setMarginStart(dp(6));
+            LinearLayout.LayoutParams addParams=new LinearLayout.LayoutParams(dp(sourcesHeader?40:44),dp(sourcesHeader?40:44));addParams.setMarginStart(dp(sourcesHeader?8:6));
             toolbar.addView(iconButton("add",tab==0?"Añadir fuente":"Añadir aplicación",v->{if(tab==0)showAddSourceDialog();else new MaterialAlertDialogBuilder(this).setTitle("Tus aplicaciones").setItems(new String[]{"Parchear en Morphe","Comprobar ahora","Configurar conexión con Morphe"},(d,w)->{if(w==0)openMorphe();else if(w==1){MorpheBridge.refreshInBackground(this);AppCatalog.refresh(this,true);}else startActivity(new Intent(this,MorpheBridgeActivity.class));}).show();}),addParams);
         }
+        if(sourcesHeader){LinearLayout.LayoutParams searchLast=new LinearLayout.LayoutParams(dp(40),dp(40));searchLast.setMarginStart(dp(8));toolbar.addView(iconButton("search","Buscar fuentes y parches",v->search()),searchLast);}
         content.addView(toolbar);
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setClipToPadding(false);scroll.setOnScrollChangeListener((v,x,y,oldX,oldY)->screenRoot.setScrollOffset(y));
         page=column();page.setPadding(dp(16),dp(8),dp(16),dp(24));scroll.addView(page);content.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
@@ -182,7 +188,7 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private View iconButton(String icon,String label,View.OnClickListener action) {
-        android.widget.ImageButton b=new android.widget.ImageButton(this);b.setImageDrawable(design.icon(icon,design.ink));b.setContentDescription(label);b.setPadding(dp(10),dp(10),dp(10),dp(10));b.setBackground(design.shape(design.card,40,false));b.setOnClickListener(action);return b;
+        android.widget.ImageButton b=new android.widget.ImageButton(this);b.setImageDrawable(design.icon(icon,design.ink));b.setContentDescription(label);b.setPadding(dp(tab==0?8:10),dp(tab==0?8:10),dp(tab==0?8:10),dp(tab==0?8:10));if(tab==0&&section.isEmpty()&&icon.equals("add")){b.setImageDrawable(design.icon(icon,design.surface));b.setBackground(design.shape(design.selection,40,false));}else b.setBackground(design.shape(design.card,40,false));b.setOnClickListener(action);return b;
     }
     private void heading(String label,String icon) {
         if(!matches(label) && tab==2 && !filter.isEmpty())return;
@@ -214,7 +220,7 @@ public final class MainActivity extends AppCompatActivity {
         automationBadge.setTextColor(success?(dark?0xFFAFE2B1:0xFF216B2C):(dark?0xFFFFB4AB:0xFFB3261E));
     }
     private void refreshBridgeBadge(){if(bridgeBadge!=null){bridgeBadge.setText(MorpheBridge.label(this));bridgeBadge.setTextColor(MorpheBridge.color(this));}}
-    @Override protected void onDestroy(){MorpheBridge.prefs(this).unregisterOnSharedPreferenceChangeListener(bridgeChanged);super.onDestroy();}
+    @Override protected void onDestroy(){SourceCatalog.prefs(this).unregisterOnSharedPreferenceChangeListener(sourceCountChanged);MorpheBridge.prefs(this).unregisterOnSharedPreferenceChangeListener(bridgeChanged);super.onDestroy();}
     private void refreshGitHubBadge() {
         if(githubBadge==null)return;
         ConnectionState connection=new ConnectionState(this);
@@ -235,12 +241,10 @@ public final class MainActivity extends AppCompatActivity {
         new MaterialAlertDialogBuilder(this).setTitle("Buscar").setView(box).setNegativeButton("Cancelar",null).setNeutralButton("Borrar",(d,w)->{filter="";render();}).setPositiveButton("Buscar",(d,w)->{filter=field.getText()==null?"":field.getText().toString().trim();render();}).show();
     }
     private void sourcesPage() {
-        page.addView(text("Parches de tus apps",24,design.ink,true),margin(0,12,0,12));
         page.addView(new SourcesDashboard(this,filter,reverseSort,this::openSourceInMorphe),matchWrap());
-        page.addView(text("Fuentes guardadas a mano",18,design.ink,true),margin(0,8,0,12));
-        sourceList=column();page.addView(sourceList,margin(0,0,0,12));
-        setting("Añadir fuente","GitHub, GitLab o manifiesto JSON","add",()->showAddSourceDialog());
-        setting("Gestionar en Morphe","Ver parches, opciones y compatibilidad","sources",()->openMorphe());
+        if(!loadSources().isEmpty()){
+            TextView saved=text("Fuentes guardadas a mano  ›",14,design.muted,true);saved.setPadding(dp(8),dp(12),dp(8),dp(12));LinearLayout manual=column();manual.setVisibility(View.GONE);sourceList=column();manual.addView(sourceList);saved.setOnClickListener(v->manual.setVisibility(manual.getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE));page.addView(saved);page.addView(manual);
+        }
     }
     private void appsPage() {
         if(preferences.getString("github_repository","").isEmpty())setting("Primeros pasos","Prepara tu automatización paso a paso","info",()->startActivity(new Intent(this,BootstrapActivity.class)));

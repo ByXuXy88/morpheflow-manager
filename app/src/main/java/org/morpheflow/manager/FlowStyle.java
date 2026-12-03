@@ -72,6 +72,11 @@ final class FlowStyle {
                 case "cloud":Path cloud=new Path();cloud.moveTo(6,19);cloud.cubicTo(-1,19,-1,10,5,10);cloud.cubicTo(5,2,16,2,17,9);cloud.cubicTo(24,8,25,19,18,19);cloud.close();c.drawPath(cloud,p);break;
                 case "theme":c.drawCircle(12,12,9,p);c.drawCircle(8,8,1,p);c.drawCircle(15,7,1,p);c.drawCircle(18,12,1,p);c.drawCircle(7,15,1,p);break;
                 case "info":c.drawCircle(12,12,9,p);c.drawLine(12,11,12,17,p);c.drawCircle(12,7,.5f,p);break;
+                case "expand":c.drawLine(6,9,12,15,p);c.drawLine(12,15,18,9,p);break;
+                case "globe":c.drawCircle(12,12,9,p);c.drawOval(8,3,16,21,p);c.drawLine(3,12,21,12,p);break;
+                case "verified":Path seal=new Path();for(int n=0;n<24;n++){double a=n*Math.PI/12;float r=n%2==0?10:8;if(n==0)seal.moveTo(12+(float)Math.cos(a)*r,12+(float)Math.sin(a)*r);else seal.lineTo(12+(float)Math.cos(a)*r,12+(float)Math.sin(a)*r);}seal.close();c.drawPath(seal,p);c.drawLine(7,12,10,15,p);c.drawLine(10,15,17,8,p);break;
+                case "refresh":case "history":c.drawArc(4,4,20,20,30,290,false,p);c.drawLine(20,4,20,10,p);c.drawLine(14,10,20,10,p);break;
+                case "open":c.drawLine(13,3,21,3,p);c.drawLine(21,3,21,11,p);c.drawLine(21,3,10,14,p);c.drawLine(16,21,3,21,p);c.drawLine(3,21,3,8,p);c.drawLine(3,8,9,8,p);break;
                 case "chevron":c.drawLine(9,6,15,12,p);c.drawLine(15,12,9,18,p);break;
                 case "download":c.drawLine(12,3,12,16,p);c.drawLine(7,11,12,16,p);c.drawLine(12,16,17,11,p);c.drawLine(4,20,20,20,p);break;
                 default:c.drawRoundRect(5,3,19,21,3,3,p);c.drawLine(9,17,15,17,p);

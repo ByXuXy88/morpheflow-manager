@@ -13,3 +13,6 @@ La plantilla conserva el descargador utilizado por MorpheFlow y la licencia MIT 
 app/src/androidTest/assets/synthetic-signing.p12 es una clave ficticia de pruebas con contraseña pública fixture-only. Nunca se utiliza para firmar distribuciones y no se incluye en el APK principal.
 
 Desde 0.7.5, Bouncy Castle Java 1.87 (licencia MIT) permite leer almacenes PKCS12 modernos en Android antiguos. Se utiliza una instancia explícita para la importación, sin registrar proveedores globales. Código y licencia originales: https://github.com/bcgit/bc-java/tree/r1rv87 . El aviso completo se incluye en app/src/main/assets/licenses/BouncyCastle-LICENSE.txt.
+
+
+Desde 0.7.9, las tarjetas consultan los avatares públicos de los autores y el catálogo `patches-list.json` de las fuentes aprobadas. Los datos se descargan sin credenciales de GitHub y no se ejecuta código de los paquetes de parches. Las imágenes y descripciones pertenecen a sus autores; su visualización no implica afiliación. La interfaz propia toma como referencia visual [Morphe Manager 2.10.2](https://github.com/MorpheApp/morphe-manager/tree/v2.10.2), sin incorporar su implementación GPL. El logo de la fuente oficial se obtiene de Morphe instalado o de su imagen pública, y conserva su identidad de origen.

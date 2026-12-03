@@ -31,3 +31,14 @@ La interfaz de fuentes y el recorrido fuente → app → selección se revisaron
 La APK de distribución firmada pasó 136 comprobaciones en Android 16 y 125 en Android 8. Incluyen 23 casos del respaldo: actividad reciente, trabajos en curso, pausas, solicitudes repetidas, fechas futuras, archivos ajenos, preparación atómica y conflictos de revisión. Se comprueba también que la activación y la desactivación quedan escritas en disco antes de programar o cancelar la tarea inicial. Otras cuatro comprobaciones de interfaz verifican que el consentimiento no se activa al cancelar.
 
 El respaldo emplea una solicitud limitada en el repositorio y no modifica perfiles ni claves. Conserva el temporizador de GitHub y añade el trabajo de Android como respaldo. Ninguno proporciona un plazo máximo garantizado.
+
+
+## Fuentes y parches · 0.7.9
+
+La APK firmada pasó 112 comprobaciones en Android 16 y 101 en Android 8: once casos de metadatos de presentación, ocho recorridos de interfaz, dieciséis del inventario y los controles de fuentes públicas, flujo de apps y estado inicial. Android 16 incluye la navegación animada.
+
+Se comprueban parches de igual nombre destinados a apps distintas, rechazo de catálogos de otra versión, compatibilidad experimental, exclusión de opciones privadas y conservación de selecciones al desplegar, buscar y filtrar. Se revisó además la interfaz con fuentes reales en Android 17 físico y con datos ficticios en el emulador. La actualización física conservó identidad, firma, ajustes, acceso cifrado de GitHub, los catorce perfiles existentes y los permisos de conexión y seguimiento.
+
+Los iconos se obtienen de las fuentes públicas o de la aplicación Morphe instalada. La presentación está implementada con Android Views propio; no se incorpora código de Morphe Manager. No se añaden controles de parcheo local, confianza de firma o prelanzamientos que Flow no soporte. Las descripciones conservan el idioma original del catálogo. La ausencia de catálogo se muestra explícitamente.
+
+La recuperación automática de 0.7.8 produjo una ejecución real por `push`, iniciada por una solicitud de Android sin intervención del PC, con quince trabajos correctos. Esto verifica la comprobación y compilación automáticas; la instalación posterior es una fase separada y su temporizador no tiene un plazo máximo garantizado.
