@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.7.4 · Beta de distribución
+
+- APK de distribución sin modo de depuración.
+- Clave de distribución propia y continuidad firmada desde la beta anterior.
+- Verificación de conservación de datos y credencial cifrada durante la actualización en Android virtual.
+- La APK pública se incorpora tras completar las comprobaciones de publicación.
+
 ## 0.7.3 · Beta
 
 - Consulta de fuentes públicas que GitHub redirige después de un cambio de nombre, sin credenciales.

@@ -1,0 +1,17 @@
+# Firma de distribución
+
+La versión 0.7.4 usa una clave de distribución propia, distinta de la firma de desarrollo de la beta. El APK incorpora la prueba de rotación desde la firma anterior y permite actualizar sobre ella conservando los datos en Android compatible. La rotación se aplica desde Android 9 (API 28); Android 8 usa la firma anterior para compatibilidad.
+
+Certificado de distribución SHA-256:
+
+`11b5bb6b64691192b619314a9b6f684ae94cb443f7012fb4e334ee9bcc43a512`
+
+Certificado anterior del gestor SHA-256:
+
+`358674e7b0f3d2d6cc0e8634983563171d02f75c34045dd5cf55eaa7a3d8a7f2`
+
+Los certificados son públicos. Las claves privadas y sus contraseñas no se publican ni se incluyen en el código, en la APK o en las pruebas. El proceso de distribución conserva la prueba de rotación y no habilita la capacidad de volver a firmar actualizaciones modernas con la clave anterior.
+
+La clave de distribución está cifrada en el entorno privado de publicación. La compilación de CI genera una APK sin firma; no tiene acceso a esas claves. Una compilación local con tu propia clave no permite actualizar la APK oficial conservando sus datos.
+
+Se comprobó la actualización desde 0.7.3 en Android virtual conservando UID, fecha de primera instalación, preferencias y una credencial ficticia cifrada con Android Keystore. La prueba física se registra en la documentación de validación cuando termina. El almacén cifrado local no sustituye una copia de recuperación independiente fuera del PC.

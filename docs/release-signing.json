@@ -1,0 +1,9 @@
+{
+  "certificateSha256": "11b5bb6b64691192b619314a9b6f684ae94cb443f7012fb4e334ee9bcc43a512",
+  "legacySha256": "358674e7b0f3d2d6cc0e8634983563171d02f75c34045dd5cf55eaa7a3d8a7f2",
+  "rotationMinSdk": 28,
+  "version": "0.7.4",
+  "versionCode": 23,
+  "keyType": "RSA 3072 / SHA256withRSA",
+  "privateKeyInRepository": false
+}
