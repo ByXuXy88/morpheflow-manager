@@ -6,11 +6,11 @@
 
 Una app Android para conectar **Morphe**, tu automatización de **GitHub Actions** y **Obtainium**.
 
-<p><img src="docs/images/android.svg" alt="Android 8 o posterior" height="28" /> <img src="docs/images/version.svg" alt="Beta 0.7.3" height="28" /> <a href="LICENSE"><img src="docs/images/license.svg" alt="Licencia MIT" height="28" /></a></p>
+<p><img src="docs/images/android.svg" alt="Android 8 o posterior" height="28" /> <img src="docs/images/version.svg" alt="Beta 0.7.5" height="28" /> <a href="LICENSE"><img src="docs/images/license.svg" alt="Licencia MIT" height="28" /></a></p>
 
-[Descargar APK](https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.4) · [Cómo empezar](docs/EMPEZAR.md) · [Preguntas frecuentes](docs/PREGUNTAS.md) · [Informar de un problema](https://github.com/ByXuXy88/morpheflow-manager/issues) · [Contribuir](CONTRIBUTING.md)
+[Descargar APK](https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.5) · [Cómo empezar](docs/EMPEZAR.md) · [Preguntas frecuentes](docs/PREGUNTAS.md) · [Informar de un problema](https://github.com/ByXuXy88/morpheflow-manager/issues) · [Contribuir](CONTRIBUTING.md)
 
-<a href="https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.4"><img src="docs/images/download.svg" alt="Descargar MorpheFlow Manager 0.7.4 para Android" width="310" /></a>
+<a href="https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.5"><img src="docs/images/download.svg" alt="Descargar MorpheFlow Manager 0.7.5 para Android" width="310" /></a>
 
 **Elige por app. Conserva tu firma. Actualiza con Obtainium.**
 
@@ -46,7 +46,7 @@ flowchart LR
 
 ## Empieza por aquí
 
-1. Descarga **MorpheFlow-Manager-0.7.4.apk** en [Releases](https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.4). Es una **beta firmada de distribución** para Android 8 o posterior. Sigue [instalación y primeros pasos](docs/EMPEZAR.md).
+1. Descarga **MorpheFlow-Manager-0.7.5.apk** en [Releases](https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.5). Es una **beta firmada de distribución** para Android 8 o posterior. Sigue [instalación y primeros pasos](docs/EMPEZAR.md).
 2. Si ya tienes una automatización, conserva su repositorio y su firma. No hace falta trasladar ni volver a crear tus apps.
 3. En Morphe, configura una carpeta de copias automáticas. En MorpheFlow, conecta esa misma carpeta desde **Ajustes → Conexiones**.
 4. Prepara una app nueva comprobando su original y firma una sola vez. Decide si quieres seguir sus próximos cambios de Morphe.
@@ -66,7 +66,7 @@ Se ha probado la preparación, la lectura de copias, el seguimiento de una app, 
 
 La publicación pública elimina herramientas de diagnóstico personales y datos de las pruebas locales. No incluye credenciales, claves de distribución, APKs de terceros ni perfiles de usuarios. Las pruebas publicadas usan datos ficticios. [Validación y alcance](docs/VALIDACION.md).
 
-La 0.7.4 incorpora una firma propia de distribución y la prueba de continuidad desde la beta anterior; el APK público tiene el modo de depuración desactivado. [Firma y verificación](docs/FIRMA.md). El inicio de sesión OAuth y los adaptadores para otras fuentes son posibles mejoras; no están implementados. No se garantiza el funcionamiento de todas las apps, fuentes o combinaciones de parches.
+La 0.7.4 incorpora una firma propia de distribución y la prueba de continuidad desde la beta anterior; el APK público tiene el modo de depuración desactivado. [Firma y verificación](docs/FIRMA.md). La 0.7.5 corrige la importación de claves PKCS12 modernas en Android antiguos y amplía la matriz de pruebas de teléfono y tableta. El inicio de sesión OAuth y los adaptadores para otras fuentes son posibles mejoras; no están implementados. No se garantiza el funcionamiento de todas las apps, fuentes o combinaciones de parches.
 
 ## Privacidad y control
 
@@ -94,6 +94,6 @@ La firma de depuración se genera en tu entorno. No permite actualizar sobre una
 - **[AutoMorph](https://github.com/holjab/AutoMorph)**, de holjab, por el descargador cuya licencia MIT se conserva dentro de la plantilla del motor.
 - **[Obtainium](https://github.com/ImranR98/Obtainium)**, por la recepción e instalación de actualizaciones.
 - **[Shizuku](https://github.com/RikkaApps/Shizuku)**, por el acceso autorizado a funciones de Android.
-- AndroidX, Material Components, LazySodium, libsodium, JNA y Quicksand. [Licencias y avisos](docs/third-party.md).
+- AndroidX, Material Components, LazySodium, libsodium, JNA, Bouncy Castle y Quicksand. [Licencias y avisos](docs/third-party.md).
 
 MorpheFlow Manager es un proyecto independiente, inspirado en Morphe. No es una versión oficial ni está afiliado con esos proyectos. Las apps, marcas y parches pertenecen a sus autores. [Licencia MIT](LICENSE).

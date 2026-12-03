@@ -47,9 +47,11 @@ final class BootstrapChecks {
         Fake preserved=new Fake();preserved.files.put("README.md","user content");new BootstrapService(preserved).prepare(template);check.test(preserved.files.get("README.md").equals("user content"),"user README is preserved");
         Fake race=new Fake();race.conflict=true;reject(check,()->new BootstrapService(race).prepare(template),"concurrent branch update is refused without force");check.test(!race.files.containsKey("scripts/build.mjs"),"failed atomic update leaves no partial engine files");
         reject(check,()->SigningImport.read(runner.getContext().getAssets().open("synthetic-signing.p12"),"incorrect".toCharArray()),"wrong signing password is rejected without uploading");
+        java.security.Provider[] originalProviders=java.security.Security.getProviders();
         try(SigningImport key=fixture(runner)){
             check.test(key.certificate.matches("[0-9a-f]{64}"),"read public certificate of explicit synthetic PKCS12 fixture");
-            KeyStore before=KeyStore.getInstance("PKCS12");try(InputStream input=runner.getContext().getAssets().open("synthetic-signing.p12")){before.load(input,"fixture-only".toCharArray());}
+            // Read the modern fixture independently of the platform being tested.
+            KeyStore before=KeyStore.getInstance("PKCS12",new org.bouncycastle.jce.provider.BouncyCastleProvider());try(InputStream input=runner.getContext().getAssets().open("synthetic-signing.p12")){before.load(input,"fixture-only".toCharArray());}
             service.signing(key,"this-device");check.test(new JSONObject(repo.files.get(".morpheflow/signing.json")).getString("status").equals("ready"),"signing ready is published only after both encrypted secrets");
             check.test(repo.secrets.size()==2&&!repo.secrets.get("KEYSTORE_BASE64").contains(new String(key.store,StandardCharsets.UTF_8)),"only sealed ciphertext is sent as GitHub secrets");
             KeyStore after=KeyStore.getInstance("PKCS12");char[] password=repo.plaintext("KEYSTORE_PASSWORD").toCharArray();after.load(new ByteArrayInputStream(Base64.decode(repo.plaintext("KEYSTORE_BASE64"),Base64.DEFAULT)),password);
@@ -61,6 +63,7 @@ final class BootstrapChecks {
             // Synthetic interoperability material only, to cross-check with independent Python PyNaCl.
             JSONObject evidence=new JSONObject().put("secretKey",Base64.encodeToString(repo.sk,Base64.NO_WRAP)).put("publicKey",repo.publicKey).put("ciphertext",repo.secrets.get("KEYSTORE_PASSWORD")).put("expected",repo.plaintext("KEYSTORE_PASSWORD"));try(FileOutputStream out=new FileOutputStream(new File(runner.getTargetContext().getCacheDir(),"synthetic-sealed-box.json"))){out.write(evidence.toString().getBytes(StandardCharsets.UTF_8));}
         }
+        check.test(Arrays.equals(originalProviders,java.security.Security.getProviders()),"signing import does not register or replace global security providers");
         SigningImport disposable=fixture(runner);byte[] store=disposable.store,password=disposable.password;disposable.close();check.test(allZero(store)&&allZero(password)&&disposable.store==null,"imported signing buffers are cleared on close");
     }
     private static boolean allZero(byte[] value){for(byte b:value)if(b!=0)return false;return true;}

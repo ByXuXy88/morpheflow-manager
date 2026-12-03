@@ -33,3 +33,7 @@ No. La app y GitHub Actions realizan el flujo configurado. GitHub aplica la cuot
 ## ¿Obtainium indica que no coincide la firma al pasar de la beta local a 0.7.4?
 
 La APK contiene la continuidad firmada desde la clave de desarrollo a la nueva clave de distribución. Obtainium comprueba tanto el certificado actual como el anterior del historial. Importa **Obtainium-MorpheFlow-Manager.json** desde la publicación actual y confirma la actualización de la entrada de Manager: incluye los dos hashes verificados. No hace falta desactivar la comprobación global ni desinstalar la app. Para otra APK o firma desconocida, conserva el bloqueo y revisa su origen.
+
+## ¿No se puede abrir una clave .p12 en Android 8?
+
+Actualiza Manager a 0.7.5 o posterior: corrige la lectura de almacenes PKCS12 modernos que algunos Android antiguos no reconocen. Selecciona la clave exportada de Morphe e introduce su contraseña original en el campo protegido. Una contraseña incorrecta, un archivo dañado o varias claves en el mismo archivo siguen deteniendo la importación; no los publiques para pedir ayuda.

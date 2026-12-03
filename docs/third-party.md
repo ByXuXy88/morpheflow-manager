@@ -11,3 +11,5 @@ El formato de secretos se contrasta con la documentación oficial: https://docs.
 La plantilla conserva el descargador utilizado por MorpheFlow y la licencia MIT original de holjab (AutoMorph) en vendor/morpheflow/LICENSE. Se reconoce también el trabajo de wiwek13 en morpheflow-portal. Package-Engine.py genera una lista permitida de archivos, sin perfiles, certificados o destinos de usuarios. El informe docs/engine-starter.json contiene las huellas por archivo. La plantilla usa motor y parches oficiales descargados en cada ejecución; su código no se incluye como implementación propia.
 
 app/src/androidTest/assets/synthetic-signing.p12 es una clave ficticia de pruebas con contraseña pública fixture-only. Nunca se utiliza para firmar distribuciones y no se incluye en el APK principal.
+
+Desde 0.7.5, Bouncy Castle Java 1.87 (licencia MIT) permite leer almacenes PKCS12 modernos en Android antiguos. Se utiliza una instancia explícita para la importación, sin registrar proveedores globales. Código y licencia originales: https://github.com/bcgit/bc-java/tree/r1rv87 . El aviso completo se incluye en app/src/main/assets/licenses/BouncyCastle-LICENSE.txt.

@@ -1,0 +1,61 @@
+{
+  "version": "0.7.5",
+  "versionCode": 24,
+  "apkSha256": "199ed8300370931e1c378e173ed8ecba6849659347e45c68423ef3ec89c5375b",
+  "releaseUrl": "https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.5",
+  "matrix": [
+    {
+      "android": "8.0.0",
+      "api": 26,
+      "display": "Physical size: 1080x1920",
+      "density": "Physical density: 420",
+      "virtualDevice": true,
+      "checks": {
+        "general": 136,
+        "preparation": 14,
+        "appearance": 7,
+        "bootstrap": 16,
+        "navigation": 11,
+        "morphe_bridge": 31,
+        "app_workflow": 39,
+        "setup_status": 12,
+        "public_source": 15
+      },
+      "total": 281,
+      "passed": true
+    },
+    {
+      "android": "16",
+      "api": 36,
+      "display": "Physical size: 2560x1600",
+      "density": "Physical density: 320",
+      "virtualDevice": true,
+      "checks": {
+        "general": 136,
+        "preparation": 14,
+        "appearance": 7,
+        "bootstrap": 16,
+        "navigation": 11,
+        "morphe_bridge": 31,
+        "app_workflow": 39,
+        "setup_status": 12,
+        "public_source": 15
+      },
+      "total": 281,
+      "passed": true
+    }
+  ],
+  "distributionRecovery": {
+    "encryptedIndependentBackup": true,
+    "downloadedArchiveVerified": true,
+    "restoredBothSigningKeys": true,
+    "signedApkWithoutOriginalWindowsVault": true,
+    "passwordStoredWithBackup": false
+  },
+  "limitations": [
+    "Virtual Android 8 and Android 16 devices do not certify every manufacturer or physical device.",
+    "The full unattended scheduled-cloud-build to phone-install acceptance is pending.",
+    "No claim that all patch effects or app/source combinations were tested.",
+    "Lint retains existing warnings."
+  ]
+}

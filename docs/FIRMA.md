@@ -1,6 +1,6 @@
 # Firma de distribución
 
-La versión 0.7.4 usa una clave de distribución propia, distinta de la firma de desarrollo de la beta. El APK incorpora la prueba de rotación desde la firma anterior y permite actualizar sobre ella conservando los datos en Android compatible. La rotación se aplica desde Android 9 (API 28); Android 8 usa la firma anterior para compatibilidad.
+Desde la versión 0.7.4 se usa una clave de distribución propia, distinta de la firma de desarrollo de la beta. El APK incorpora la prueba de rotación desde la firma anterior y permite actualizar sobre ella conservando los datos en Android compatible. La rotación se aplica desde Android 9 (API 28); Android 8 usa la firma anterior para compatibilidad.
 
 Certificado de distribución SHA-256:
 
@@ -19,3 +19,5 @@ Se comprobó la actualización desde 0.7.3 en Android virtual conservando UID, f
 Esta firma identifica únicamente a MorpheFlow Manager. No sustituye la clave exportada de Morphe que usa cada persona para firmar sus apps parcheadas.
 
 Obtainium comprueba todos los certificados que aparecen en la firma y su historial. La configuración de importación publicada permite los dos certificados verificados de esta transición; no desactiva la verificación. Si una configuración antigua permite solo uno, vuelve a importar la configuración actual del gestor y confirma la sustitución de esa entrada.
+
+La identidad de distribución dispone de una copia independiente cifrada con contraseña, guardada fuera del PC y del repositorio público. Se comprobó descargándola y firmando una APK con las claves recuperadas, sin utilizar la bóveda de Windows original. La contraseña se conserva por separado; esa copia no contiene credenciales de GitHub ni las claves de las apps parcheadas.
