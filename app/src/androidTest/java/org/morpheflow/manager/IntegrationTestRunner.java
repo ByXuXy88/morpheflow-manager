@@ -160,7 +160,7 @@ public class IntegrationTestRunner extends Instrumentation {
                 check(find(activity.getWindow().getDecorView(),"Exportar configuración") != null, "backup export action visible");
                 ((MainActivity)activity).getOnBackPressedDispatcher().onBackPressed();
                 tap(activity,"Fuentes");
-                check(find(activity.getWindow().getDecorView(),"Tus fuentes de parches") != null, "sources tab opens");
+                check(findClass(activity.getWindow().getDecorView(),SourcesDashboard.class)!=null && find(activity.getWindow().getDecorView(),"Buscar fuentes y parches")!=null, "sources tab opens with the source inventory and search");
                 tap(activity,"Aplicaciones");
                 check(find(activity.getWindow().getDecorView(),"Filtro: Todas") != null&&find(activity.getWindow().getDecorView(),"Automatizar mis apps")==null, "apps tab opens as a compact app list without the old setup cards");
                 } catch(Throwable failure) {uiFailure.set(failure);}
@@ -198,8 +198,11 @@ public class IntegrationTestRunner extends Instrumentation {
         }
         return null;
     }
+    private android.view.View findClass(android.view.View root,Class<?> type){if(type.isInstance(root))return root;if(root instanceof android.view.ViewGroup){android.view.ViewGroup group=(android.view.ViewGroup)root;for(int i=0;i<group.getChildCount();i++){android.view.View match=findClass(group.getChildAt(i),type);if(match!=null)return match;}}return null;}
     private void tap(Activity activity,String label) {
-        android.view.View target=find(activity.getWindow().getDecorView(),label);
+        android.view.View root=activity.getWindow().getDecorView();
+        android.view.View nav=findClass(root,FlowBottomNavigation.class);
+        android.view.View target=find(nav!=null&&(label.equals("Aplicaciones")||label.equals("Fuentes")||label.equals("Ajustes"))?nav:root,label);
         if(target==null)throw new AssertionError("Missing "+label);
         while(!target.isClickable() && target.getParent() instanceof android.view.View)target=(android.view.View)target.getParent();
         target.performClick();
