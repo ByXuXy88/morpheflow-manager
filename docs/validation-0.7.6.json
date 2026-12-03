@@ -1,0 +1,90 @@
+{
+  "version": "0.7.6",
+  "versionCode": 25,
+  "apkSha256": "a76958b89a4e3174b257286baa103f0e88dfb8fdb2e5078a5139a2747781c39b",
+  "releaseUrl": "https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.6",
+  "matrix": [
+    {
+      "android": "8.0.0",
+      "api": 26,
+      "display": "Physical size: 1080x1920",
+      "density": "Physical density: 420",
+      "virtualDevice": true,
+      "checks": {
+        "general": 138,
+        "preparation": 14,
+        "appearance": 7,
+        "bootstrap": 16,
+        "navigation": 11,
+        "morphe_bridge": 31,
+        "app_workflow": 39,
+        "setup_status": 12,
+        "public_source": 15
+      },
+      "total": 283,
+      "passed": true
+    },
+    {
+      "android": "9",
+      "api": 28,
+      "display": "Physical size: 1080x1920",
+      "density": "Physical density: 420",
+      "virtualDevice": true,
+      "checks": {
+        "general": 138,
+        "preparation": 14,
+        "appearance": 7,
+        "bootstrap": 16,
+        "navigation": 11,
+        "morphe_bridge": 31,
+        "app_workflow": 39,
+        "setup_status": 12,
+        "public_source": 15
+      },
+      "total": 283,
+      "passed": true
+    },
+    {
+      "android": "16",
+      "api": 36,
+      "display": "Physical size: 2560x1600",
+      "density": "Physical density: 320",
+      "virtualDevice": true,
+      "checks": {
+        "general": 138,
+        "preparation": 14,
+        "appearance": 7,
+        "bootstrap": 16,
+        "navigation": 11,
+        "morphe_bridge": 31,
+        "app_workflow": 39,
+        "setup_status": 12,
+        "public_source": 15
+      },
+      "total": 283,
+      "passed": true
+    }
+  ],
+  "android9SignatureRotation": {
+    "at": "2026-12-03T06:14:15.702906+00:00",
+    "version": "0.7.6",
+    "androidApi": 28,
+    "virtualDevice": true,
+    "legacyToReleaseUpdate": true,
+    "uidAndFirstInstallPreserved": true,
+    "syntheticCredentialStillDecrypts": true,
+    "appearanceAndRepositoryPreserved": true,
+    "debuggable": false,
+    "rotationHistoryVerified": true,
+    "counts": {
+      "setup_status": 12,
+      "public_source": 15
+    }
+  },
+  "limitations": [
+    "These are virtual-device compatibility results, not every manufacturer or physical Android device.",
+    "The fully unattended scheduled cloud build to phone installation is pending.",
+    "No claim that all app/source combinations or semantic patch effects were tested.",
+    "Lint retains existing warnings."
+  ]
+}

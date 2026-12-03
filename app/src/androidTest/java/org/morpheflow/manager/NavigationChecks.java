@@ -17,10 +17,15 @@ final class NavigationChecks {
         Context context=test.getTargetContext();
         android.content.SharedPreferences prefs=context.getSharedPreferences("manager_state",0);
         String oldRepo=prefs.getString("github_repository",null);
+        android.content.SharedPreferences appearance=context.getSharedPreferences("appearance",0);
+        boolean hadCircles=appearance.contains("circles"),oldCircles=appearance.getBoolean("circles",true);
         Activity activity=null;
         try{
+            // Measure the bar animation without an unrelated perpetual background keeping old loopers busy.
+            // System animation scales and the navigation springs remain enabled.
+            appearance.edit().putBoolean("circles",false).commit();
             prefs.edit().putString("github_repository","").commit();
-            activity=test.startActivitySync(new Intent(context,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK));
+            activity=test.startActivitySync(new Intent(context,MainActivity.class).setAction("org.morpheflow.manager.NAVIGATION_TEST").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_MULTIPLE_TASK));
             test.waitForIdleSync();Thread.sleep(150);
             final Activity screen=activity;
             final FlowBottomNavigation[] original={null};final View[] root={null};final float[] start={0},mid={0},target={0};
@@ -54,8 +59,9 @@ final class NavigationChecks {
         }finally{
             if(activity!=null){Activity screen=activity;onMain(test,screen::finish);}
             android.content.SharedPreferences.Editor restore=prefs.edit();if(oldRepo==null)restore.remove("github_repository");else restore.putString("github_repository",oldRepo);restore.commit();
+            android.content.SharedPreferences.Editor restoreAppearance=appearance.edit();if(hadCircles)restoreAppearance.putBoolean("circles",oldCircles);else restoreAppearance.remove("circles");restoreAppearance.commit();
         }
-        check.test(java.util.Objects.equals(oldRepo,prefs.getString("github_repository",null)),"repository preference restored after navigation verification");
+        check.test(java.util.Objects.equals(oldRepo,prefs.getString("github_repository",null))&&appearance.contains("circles")==hadCircles&&appearance.getBoolean("circles",true)==oldCircles,"repository and background preference restored after navigation verification");
     }
     private static void snapshot(Context context,View view,String name){
         Bitmap bitmap=Bitmap.createBitmap(view.getWidth(),view.getHeight(),Bitmap.Config.ARGB_8888);

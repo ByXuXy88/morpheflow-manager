@@ -158,8 +158,22 @@ public class IntegrationTestRunner extends Instrumentation {
                 } catch(Throwable failure) {uiFailure.set(failure);}
             });
             if(uiFailure.get()!=null)throw uiFailure.get();
-            runOnMainSync(() -> activity.recreate());
-            waitForIdleSync();
+            // An animated window need not become globally idle on older Android.
+            // Observe the actual resumed replacement instead of waiting without a deadline.
+            java.util.concurrent.CountDownLatch resumed=new java.util.concurrent.CountDownLatch(1);
+            android.app.Application application=activity.getApplication();
+            android.app.Application.ActivityLifecycleCallbacks lifecycle=new android.app.Application.ActivityLifecycleCallbacks(){
+                public void onActivityResumed(Activity candidate){if(candidate instanceof MainActivity&&candidate!=activity)resumed.countDown();}
+                public void onActivityCreated(Activity a,Bundle b){}
+                public void onActivityStarted(Activity a){}
+                public void onActivityPaused(Activity a){}
+                public void onActivityStopped(Activity a){}
+                public void onActivitySaveInstanceState(Activity a,Bundle b){}
+                public void onActivityDestroyed(Activity a){}
+            };
+            runOnMainSync(()->{application.registerActivityLifecycleCallbacks(lifecycle);activity.recreate();});
+            try{check(resumed.await(10,java.util.concurrent.TimeUnit.SECONDS),"recreated activity resumes within the lifecycle deadline");}
+            finally{runOnMainSync(()->application.unregisterActivityLifecycleCallbacks(lifecycle));}
             result.putString("stream", "OK: " + passed + " checks passed\n");
             finish(Activity.RESULT_OK, result);
         } catch (Throwable e) {

@@ -15,6 +15,8 @@ final class BootstrapUiChecks {
             state.edit().putString("github_repository","").commit();
             for(int[] variant:new int[][]{{1,90},{1,120},{2,120}}){
                 appearance.edit().putInt("theme",variant[0]).putFloat("scale",variant[1]/100f).putBoolean("motion",false).commit();
+                // Apply the global theme before creating the activity under inspection.
+                runner.runOnMainSync(()->FlowStyle.apply(context));runner.waitForIdleSync();
                 activity=runner.startActivitySync(new Intent(context,BootstrapActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));runner.waitForIdleSync();Activity screen=activity;
                 final int[] headerTop={0};onMain(runner,()->{android.graphics.Rect bounds=new android.graphics.Rect();if(!find(screen.getWindow().getDecorView(),"Primeros pasos").getGlobalVisibleRect(bounds))throw new AssertionError("header invisible at start");headerTop[0]=bounds.top;});
                 check.test((screen.getWindow().getAttributes().flags&WindowManager.LayoutParams.FLAG_SECURE)!=0,"bootstrap protects signing UI at scale "+variant[1]);
@@ -23,7 +25,7 @@ final class BootstrapUiChecks {
                 check.test(find(screen.getWindow().getDecorView(),"Conecta primero tu repositorio privado en el paso 1.",true)!=null,"bootstrap check without a repository stays local and reports the missing step");
                 onMain(runner,()->{View root=screen.getWindow().getDecorView();ScrollView scroll=scroll(root);scroll.smoothScrollTo(0,scroll.getChildAt(0).getHeight()/2);});Thread.sleep(350);runner.waitForIdleSync();onMain(runner,()->{assertHeader(screen,headerTop[0]);render(context,screen.getWindow().getDecorView(),"bootstrap-"+variant[0]+"-"+variant[1]+"-middle.png");});
                 onMain(runner,()->scroll(screen.getWindow().getDecorView()).fullScroll(View.FOCUS_DOWN));Thread.sleep(350);runner.waitForIdleSync();
-                onMain(runner,()->{assertHeader(screen,headerTop[0]);View root=screen.getWindow().getDecorView();validate(root);View button=find(root,"Ver mis aplicaciones");android.graphics.Rect bounds=new android.graphics.Rect();if(!button.getGlobalVisibleRect(bounds)||bounds.height()!=button.getHeight())throw new AssertionError("last action clipped");render(context,root,"bootstrap-"+variant[0]+"-"+variant[1]+"-bottom.png");});
+                onMain(runner,()->{assertHeader(screen,headerTop[0]);View root=screen.getWindow().getDecorView();validate(root);View button=find(root,"Ver mis aplicaciones");android.graphics.Rect bounds=new android.graphics.Rect();boolean visible=button.getGlobalVisibleRect(bounds);render(context,root,"bootstrap-"+variant[0]+"-"+variant[1]+"-bottom.png");if(!visible||bounds.height()!=button.getHeight())throw new AssertionError("last action clipped: visible="+visible+" bounds="+bounds+" buttonHeight="+button.getHeight()+" scrollY="+scroll(root).getScrollY()+" contentHeight="+scroll(root).getChildAt(0).getHeight()+" viewportHeight="+scroll(root).getHeight());});
                 check.test(true,"bootstrap text buttons and final action fit light/dark variant "+variant[0]+" scale "+variant[1]);
                 runner.runOnMainSync(screen::finish);runner.waitForIdleSync();activity=null;
             }

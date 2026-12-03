@@ -73,6 +73,8 @@ final class NewAppChecks {
         JSONObject actual=OriginalApkInfo.inspect(context,android.net.Uri.fromFile(appFile));
         check.test(actual.getString("package").equals(context.getPackageName())&&actual.getString("certificateSha256").matches("[0-9a-f]{64}"),"read real APK public identity using Android archive parser");
         check.test(actual.getLong("versionCode")>=7,"read real APK version floor");
+        JSONObject installedIdentity=OriginalApkInfo.installed(context,context.getPackageName());
+        check.test(actual.getString("certificateSha256").equals(installedIdentity.getString("certificateSha256"))&&actual.getJSONArray("certificateHistory").toString().equals(installedIdentity.getJSONArray("certificateHistory").toString()),"archive inspection retains the current signer and full verified rotation history");
         String[] leaked=context.getCacheDir().list((dir,name)->name.startsWith("morpheflow-original-"));
         check.test(leaked!=null&&leaked.length==0,"temporary original APK copy is removed after inspection");
         try(java.io.FileOutputStream file=new java.io.FileOutputStream(new java.io.File(context.getCacheDir(),"new-app-profile-fixture.json"))){file.write(profile.toString(2).getBytes(java.nio.charset.StandardCharsets.UTF_8));}

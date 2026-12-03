@@ -38,7 +38,9 @@ final class OriginalApkInfo {
                 byte[] buffer=new byte[65536];int count;
                 while((count=input.read(buffer))!=-1){size+=count;if(size>536870912L)throw new IllegalArgumentException("El APK supera el límite de 512 MB.");output.write(buffer,0,count);}
             }
-            PackageInfo info=context.getPackageManager().getPackageArchiveInfo(copy.getAbsolutePath(),flags());
+            // Android 9 and some later versions collect archive certificates only when
+            // GET_SIGNATURES is also requested. metadata still requires current SigningInfo on API 28+.
+            PackageInfo info=context.getPackageManager().getPackageArchiveInfo(copy.getAbsolutePath(),flags()|PackageManager.GET_SIGNATURES);
             if(info==null)throw new IllegalArgumentException("Selecciona un APK original. Los contenedores XAPK o APKM necesitan el APK base de su interior.");
             if(info.applicationInfo!=null){info.applicationInfo.sourceDir=copy.getAbsolutePath();info.applicationInfo.publicSourceDir=copy.getAbsolutePath();}
             return metadata(info).put("name",label(context,info)).put("hasNativeLibraries",hasNative(copy));

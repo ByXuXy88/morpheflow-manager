@@ -37,3 +37,7 @@ La APK contiene la continuidad firmada desde la clave de desarrollo a la nueva c
 ## ¿No se puede abrir una clave .p12 en Android 8?
 
 Actualiza Manager a 0.7.5 o posterior: corrige la lectura de almacenes PKCS12 modernos que algunos Android antiguos no reconocen. Selecciona la clave exportada de Morphe e introduce su contraseña original en el campo protegido. Una contraseña incorrecta, un archivo dañado o varias claves en el mismo archivo siguen deteniendo la importación; no los publiques para pedir ayuda.
+
+## ¿Android no identifica la firma del APK original?
+
+En Android 9 y algunas versiones posteriores, el analizador del sistema necesita una petición adicional para devolver sus certificados. Manager 0.7.6 incluye esa compatibilidad y conserva el certificado actual y el historial de rotación. Actualiza el gestor y vuelve a elegir el APK. Si la identidad sigue siendo ambigua, no se permite automatizarlo: revisa que sea el original correcto y no un contenedor XAPK o APKM.
