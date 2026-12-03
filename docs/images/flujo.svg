@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="238" viewBox="0 0 1200 238" role="img" aria-labelledby="title desc">
+<title id="title">De tu selección a tu actualización</title><desc id="desc">Morphe guarda las selecciones, MorpheFlow gestiona los perfiles autorizados, GitHub compila y Obtainium recibe las actualizaciones.</desc>
+<defs><linearGradient id="g"><stop stop-color="#528bff"/><stop offset="1" stop-color="#36d6c5"/></linearGradient></defs>
+<rect width="1200" height="238" rx="24" fill="#101112"/>
+<g fill="#191e25" stroke="#344050"><rect x="24" y="36" width="256" height="166" rx="20"/><rect x="322" y="36" width="256" height="166" rx="20"/><rect x="620" y="36" width="256" height="166" rx="20"/><rect x="918" y="36" width="256" height="166" rx="20"/></g>
+<g font-family="Arial,sans-serif" text-anchor="middle"><g font-size="28" fill="#edf2fa" font-weight="bold"><text x="152" y="100">Morphe</text><text x="450" y="100">MorpheFlow</text><text x="748" y="100">GitHub</text><text x="1046" y="100">Obtainium</text></g><g font-size="19" fill="#bcc8d8"><text x="152" y="142">Eliges tus parches</text><text x="450" y="142">Decides qué automatizar</text><text x="748" y="142">Compila con tu firma</text><text x="1046" y="142">Recibe la actualización</text></g></g>
+<g fill="none" stroke="url(#g)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M289 119h23m-8-8 9 8-9 8"/><path d="M587 119h23m-8-8 9 8-9 8"/><path d="M885 119h23m-8-8 9 8-9 8"/></g>
+</svg>

@@ -16,6 +16,10 @@ Una app Android para conectar **Morphe**, tu automatización de **GitHub Actions
 
 </div>
 
+## Gracias, MorpheFlow
+
+**Gracias a [wiwek13](https://github.com/wiwek13) por crear [MorpheFlow](https://github.com/wiwek13/morpheflow-portal) y compartir su trabajo.** Esta app independiente acerca ese flujo al móvil con una interfaz Android nativa. Queremos complementar su proyecto y reconocer su origen. [Conoce el proyecto original](https://github.com/wiwek13/morpheflow-portal) · [Créditos y agradecimientos](docs/CREDITOS.md).
+
 ## Qué hace MorpheFlow
 
 Parchea una app en Morphe, conecta su carpeta de copias y elige qué quieres automatizar. MorpheFlow prepara y gestiona perfiles en tu repositorio privado. GitHub Actions comprueba las fuentes, obtiene un original compatible y genera la actualización con tu firma. Obtainium la recoge y puede instalarla con Shizuku.
@@ -31,18 +35,33 @@ Parchea una app en Morphe, conecta su carpeta de copias y elige qué quieres aut
 | **Actualizar con Obtainium** | Entrega el enlace con filtros de APK, firma esperada y método de instalación. |
 | **Problemas y soluciones** | Explica permisos de GitHub, credenciales caducadas, firmas y errores habituales. |
 
+## Dentro de la app
+
+<table>
+<tr><th>Inicio</th><th>Fuentes</th><th>Ajustes</th></tr>
+<tr><td><img src="docs/images/android-inicio.png" alt="Inicio de MorpheFlow con primeros pasos y lista de apps" width="225" /></td><td><img src="docs/images/android-fuentes.png" alt="Fuentes de parches en MorpheFlow" width="225" /></td><td><img src="docs/images/android-ajustes.png" alt="Ajustes de MorpheFlow" width="225" /></td></tr>
+</table>
+
+Capturas de la versión 0.7.6 en un Android de demostración, sin cuentas ni datos personales.
+
+## Vídeos de instalación
+
+Dos recorridos reales, en español, grabados sin audio en un emulador Android 16. Pulsa una vista previa para abrir o descargar el vídeo completo.
+
+| 1. Instalar la app | 2. Conectarla a Obtainium |
+| --- | --- |
+| [![Instalar MorpheFlow](docs/images/instalar-preview.gif)](https://github.com/ByXuXy88/morpheflow-manager/releases/download/v0.7.6/01-instalar-morpheflow.mp4) | [![Configurar Obtainium](docs/images/obtainium-preview.gif)](https://github.com/ByXuXy88/morpheflow-manager/releases/download/v0.7.6/02-conectar-obtainium.mp4) |
+| [Ver instalación · MP4](https://github.com/ByXuXy88/morpheflow-manager/releases/download/v0.7.6/01-instalar-morpheflow.mp4) | [Ver conexión con Obtainium · MP4](https://github.com/ByXuXy88/morpheflow-manager/releases/download/v0.7.6/02-conectar-obtainium.mp4) |
+
+El primer vídeo parte de la APK ya descargada de Releases. El segundo muestra la importación de la configuración pública y la comprobación de la versión. Para instalar en silencio necesitas configurar Shizuku y sus permisos; esa instalación silenciosa no se demuestra en estos vídeos. [Guía completa](docs/EMPEZAR.md).
+
 ## Así se prepara
 
 <p align="center"><img src="docs/images/primeros-pasos.png" alt="Asistente de primeros pasos con repositorio, motor, firma y apps" width="300" /></p>
 
 <p align="center"><sub>Interfaz real renderizada en Android de pruebas, con datos ficticios y texto ampliado. No incluye cuentas ni configuración de una persona.</sub></p>
 
-```mermaid
-flowchart LR
-    M["Morphe · tus selecciones"] -->|"Copia de solo lectura"| F["MorpheFlow · tú decides"]
-    F -->|"Perfiles autorizados"| G["Tu GitHub privado · compilar y firmar"]
-    G -->|"Actualización publicada"| O["Obtainium · instalar"]
-```
+<p align="center"><img src="docs/images/flujo.svg" alt="Morphe: selecciona; MorpheFlow: decide; GitHub: compila; Obtainium: actualiza" width="900" /></p>
 
 ## Empieza por aquí
 

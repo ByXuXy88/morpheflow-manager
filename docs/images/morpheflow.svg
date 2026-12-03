@@ -1,10 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="390" viewBox="0 0 1200 390" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="title desc">
 <title id="title">MorpheFlow Manager</title><desc id="desc">Tus apps, tus parches. Automatización bajo tu control.</desc>
 <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#528bff"/><stop offset=".52" stop-color="#5984e8"/><stop offset="1" stop-color="#36d6c5"/></linearGradient></defs>
-<rect width="1200" height="390" rx="34" fill="#101112"/>
+<rect width="1200" height="440" rx="34" fill="#101112"/>
 <circle cx="1110" cy="30" r="210" fill="#181d25"/><circle cx="1030" cy="370" r="160" fill="#142522"/>
 <g transform="translate(40 50) scale(2.4)" fill="none" stroke="url(#g)" stroke-linecap="round" stroke-linejoin="round"><path d="M27 70V39Q27 31 34 36L50 54Q54 59 58 54L74 36Q81 31 81 39V70" stroke-width="16.241"/><path d="M33 78L43 68Q47 64 51 68L54 71L57 68Q61 64 65 68L75 78" stroke-width="6" opacity=".5"/></g>
 <text x="310" y="170" font-family="Trebuchet MS,Arial,sans-serif" font-size="76" fill="#f1f3f5">MorpheFlow</text>
 <text x="315" y="223" font-family="Arial,sans-serif" font-size="27" letter-spacing="7" fill="#93c0fb">MANAGER</text>
 <text x="315" y="288" font-family="Arial,sans-serif" font-size="27" fill="#c3c9cf">Tus apps. Tus parches. Tú decides.</text>
+<g fill="#1e2b3c"><rect x="315" y="323" width="190" height="48" rx="24"/><rect x="522" y="323" width="190" height="48" rx="24"/><rect x="729" y="323" width="170" height="48" rx="24"/></g>
+<g font-family="Arial,sans-serif" font-size="20" fill="#bed7ff" text-anchor="middle"><text x="410" y="354">Android nativo</text><text x="617" y="354">GitHub Actions</text><text x="814" y="354">Obtainium</text></g>
+<text x="315" y="408" font-family="Arial,sans-serif" font-size="18" fill="#9ba9bb">Una experiencia independiente, inspirada en MorpheFlow.</text>
 </svg>

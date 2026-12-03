@@ -10,6 +10,8 @@ Hay tres cosas distintas: el historial del último parcheo realizado en Morphe, 
 
 Estado real de los parches compara hash y certificado del APK con el manifiesto de publicación y consulta por separado la versión estable de cada fuente. No reescribe el historial de Morphe ni actualiza por sí solo sus archivos de parches. Si vas a parchear manualmente en Morphe, actualiza sus fuentes antes.
 
+Activar **Seguir mis cambios en Morphe** tampoco reescribe ese historial. Comprueba el estado real antes de ocultar una etiqueta: un historial antiguo y una actualización pendiente son situaciones distintas.
+
 ## ¿Los parches de Flow son diferentes?
 
 Con la misma fuente, versión, selección y opciones se usan los mismos parches. La diferencia es el proceso y el momento de comprobación. Fuentes distintas, versiones preliminares u opciones distintas pueden dar resultados diferentes.
@@ -41,3 +43,12 @@ Actualiza Manager a 0.7.5 o posterior: corrige la lectura de almacenes PKCS12 mo
 ## ¿Android no identifica la firma del APK original?
 
 En Android 9 y algunas versiones posteriores, el analizador del sistema necesita una petición adicional para devolver sus certificados. Manager 0.7.6 incluye esa compatibilidad y conserva el certificado actual y el historial de rotación. Actualiza el gestor y vuelve a elegir el APK. Si la identidad sigue siendo ambigua, no se permite automatizarlo: revisa que sea el original correcto y no un contenedor XAPK o APKM.
+
+
+## ¿Puedo ocultar en Morphe las apps que ya gestiona Flow?
+
+Sí. En Morphe, mantén pulsada una app, selecciona las que ya hayas decidido gestionar con Flow y elige **Ocultar**. En Morphe 2.10.2 puedes recuperarlas desde **Aplicaciones → Oculto**, pulsando la app que quieras mostrar.
+
+Ocultar solo ordena la lista de Morphe: no desinstala las apps, no actualiza sus parches, no cambia sus selecciones guardadas ni pausa sus perfiles de Flow. Comprueba primero su estado real. En Flow puedes filtrar por **Automáticas**, **Por preparar** o **Pausadas**. Los juegos o las apps temporales pueden quedarse fuera de la automatización.
+
+Una app nueva necesita comprobar su original, firma y selección antes de automatizarla. El seguimiento de cambios se decide por app: no sustituye tus perfiles existentes sin autorización.

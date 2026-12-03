@@ -6,6 +6,13 @@ Para recibir próximas versiones con Obtainium, importa el archivo **Obtainium-M
 
 Si usabas la beta local compatible, actualiza **sin desinstalar**. El APK conserva la continuidad de firma para mantener sus datos. Una compilación de otra persona con su propia firma puede ser incompatible. [Firmas](FIRMA.md).
 
+## Ver los pasos en vídeo
+
+1. [Instalar MorpheFlow Manager](https://github.com/ByXuXy88/morpheflow-manager/releases/download/v0.7.6/01-instalar-morpheflow.mp4): desde la APK descargada hasta el primer inicio.
+2. [Conectar Obtainium](https://github.com/ByXuXy88/morpheflow-manager/releases/download/v0.7.6/02-conectar-obtainium.mp4): importar la configuración pública y comprobar la versión instalada.
+
+Son demostraciones reales sin cuentas ni datos personales. La instalación silenciosa requiere configurar Shizuku y sus permisos; el segundo vídeo muestra el seguimiento de actualizaciones.
+
 ## Si ya tienes MorpheFlow funcionando
 
 Conserva tu repositorio privado y tu firma. MorpheFlow Manager es su interfaz Android; el repositorio público de esta app no sustituye tu automatización privada. Conecta el repositorio existente desde Ajustes → Conexiones. La app no debe pedirte sustituir una firma que ya usas.
