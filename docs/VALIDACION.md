@@ -35,7 +35,7 @@ El respaldo emplea una solicitud limitada en el repositorio y no modifica perfil
 
 ## Fuentes y parches · 0.7.9
 
-La APK firmada pasó 112 comprobaciones en Android 16 y 101 en Android 8: once casos de metadatos de presentación, ocho recorridos de interfaz, dieciséis del inventario y los controles de fuentes públicas, flujo de apps y estado inicial. Android 16 incluye la navegación animada.
+La APK firmada pasó 122 comprobaciones en Android 16 y 111 en Android 8: once casos de metadatos de presentación, dieciocho recorridos de interfaz con escala normal y al 120 %, dieciséis del inventario y los controles de fuentes públicas, flujo de apps y estado inicial. Android 16 incluye la navegación animada.
 
 Se comprueban parches de igual nombre destinados a apps distintas, rechazo de catálogos de otra versión, compatibilidad experimental, exclusión de opciones privadas y conservación de selecciones al desplegar, buscar y filtrar. Se revisó además la interfaz con fuentes reales en Android 17 físico y con datos ficticios en el emulador. La actualización física conservó identidad, firma, ajustes, acceso cifrado de GitHub, los catorce perfiles existentes y los permisos de conexión y seguimiento.
 
