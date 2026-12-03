@@ -1,0 +1,37 @@
+{
+  "version": "0.7.4",
+  "versionCode": 23,
+  "verifiedAtUtc": "2026-12-03T04:59:26.649920+00:00",
+  "distribution": "Signed beta APK; not debuggable",
+  "apkSha256": "1c69377c886d4f01db23a3277c6e69bbbb54506cbf28a7b965b8e633292adcae",
+  "releaseUrl": "https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.4",
+  "releaseBuildCi": "https://github.com/ByXuXy88/morpheflow-manager/actions/runs/47037498993",
+  "emulatorChecks": {
+    "setup_status": 12,
+    "public_source": 15
+  },
+  "emulatorLegacyToReleaseMigration": true,
+  "physicalUpdate": {
+    "android": 17,
+    "method": "Obtainium with Shizuku",
+    "from": "0.7.3",
+    "to": "0.7.4",
+    "sameInstalledApkAsPublicRelease": true,
+    "uidAndFirstInstallPreserved": true,
+    "encryptedCredentialStillReadable": true,
+    "privateRepoReadSucceeded": true,
+    "profileRevisionsAndEnabledStatesPreserved": true,
+    "appearanceAndFolderReadGrantPreserved": true,
+    "perAppFollowConsentPreserved": true,
+    "nativeReleaseOpened": true,
+    "temporaryAuditPackageRemoved": true
+  },
+  "certificateSha256": "11b5bb6b64691192b619314a9b6f684ae94cb443f7012fb4e334ee9bcc43a512",
+  "rotationFromLegacyVerified": true,
+  "obtainiumConfig": "Pins both verified certificates in the rotation history; signature checks were not disabled",
+  "limits": [
+    "Beta; not a certification of every app, patch combination or network",
+    "The cloud schedule remains six hours; Obtainium has its own check interval and Android can delay work",
+    "The encrypted signing vault is stored privately outside the repository; no independent off-PC recovery backup was created in this task"
+  ]
+}

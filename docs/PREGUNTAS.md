@@ -29,3 +29,7 @@ Consultar no demuestra permiso de escritura. Comprueba caducidad, acceso al repo
 ## ¿Hace falta pagar ChatGPT o mantener el PC encendido?
 
 No. La app y GitHub Actions realizan el flujo configurado. GitHub aplica la cuota y facturación de tu cuenta; revisa sus límites, especialmente en repositorios privados. Obtainium y Shizuku realizan la parte de instalación en Android.
+
+## ¿Obtainium indica que no coincide la firma al pasar de la beta local a 0.7.4?
+
+La APK contiene la continuidad firmada desde la clave de desarrollo a la nueva clave de distribución. Obtainium comprueba tanto el certificado actual como el anterior del historial. Importa **Obtainium-MorpheFlow-Manager.json** desde la publicación actual y confirma la actualización de la entrada de Manager: incluye los dos hashes verificados. No hace falta desactivar la comprobación global ni desinstalar la app. Para otra APK o firma desconocida, conserva el bloqueo y revisa su origen.

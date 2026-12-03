@@ -14,4 +14,8 @@ Los certificados son públicos. Las claves privadas y sus contraseñas no se pub
 
 La clave de distribución está cifrada en el entorno privado de publicación. La compilación de CI genera una APK sin firma; no tiene acceso a esas claves. Una compilación local con tu propia clave no permite actualizar la APK oficial conservando sus datos.
 
-Se comprobó la actualización desde 0.7.3 en Android virtual conservando UID, fecha de primera instalación, preferencias y una credencial ficticia cifrada con Android Keystore. La prueba física se registra en la documentación de validación cuando termina. El almacén cifrado local no sustituye una copia de recuperación independiente fuera del PC.
+Se comprobó la actualización desde 0.7.3 en Android virtual conservando UID, fecha de primera instalación, preferencias y una credencial ficticia cifrada con Android Keystore. La actualización física desde 0.7.3 mediante Obtainium y Shizuku también conservó datos, permiso de carpeta y el acceso cifrado de GitHub. [Validación](VALIDACION.md). El almacén cifrado local no sustituye una copia de recuperación independiente fuera del PC.
+
+Esta firma identifica únicamente a MorpheFlow Manager. No sustituye la clave exportada de Morphe que usa cada persona para firmar sus apps parcheadas.
+
+Obtainium comprueba todos los certificados que aparecen en la firma y su historial. La configuración de importación publicada permite los dos certificados verificados de esta transición; no desactiva la verificación. Si una configuración antigua permite solo uno, vuelve a importar la configuración actual del gestor y confirma la sustitución de esa entrada.

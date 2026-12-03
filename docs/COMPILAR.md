@@ -7,7 +7,7 @@ Requisitos: JDK 21, SDK Android 36 y Build Tools 36.0.0. El wrapper fija Gradle 
 python3 scripts/check-public-source.py
 ```
 
-assembleRelease genera una APK sin firma. La clave definitiva de distribución no está incluida ni configurada. Usa tu propia firma para tus distribuciones; cambiarla impide actualizar sobre otra firma.
+assembleRelease genera una APK sin firma. La clave oficial de distribución no está incluida ni configurada en el proyecto o CI. El proceso privado de publicación aplica la firma y prueba de continuidad descritas en [Firma](FIRMA.md). Usa tu propia firma para tus distribuciones; cambiarla impide actualizar sobre otra firma.
 
 ## Pruebas Android
 

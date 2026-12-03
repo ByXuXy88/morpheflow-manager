@@ -5,7 +5,7 @@
 - APK de distribución sin modo de depuración.
 - Clave de distribución propia y continuidad firmada desde la beta anterior.
 - Verificación de conservación de datos y credencial cifrada durante la actualización en Android virtual.
-- La APK pública se incorpora tras completar las comprobaciones de publicación.
+- APK pública, SHA-256 y configuración de Obtainium en Releases.
 
 ## 0.7.3 · Beta
 
