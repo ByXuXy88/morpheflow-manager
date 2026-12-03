@@ -17,8 +17,8 @@ final class AutomaticChecks {
     static void enable(Context c,String repo,boolean value){
         if(GitHubClient.repository(repo)==null||!repo.equals(AppCatalog.repository(c)))throw new IllegalArgumentException("Conecta primero el repositorio correcto.");
         if(value&&!MorpheBridge.connected(c))throw new IllegalArgumentException("Conecta primero la carpeta de Morphe para las comprobaciones de fondo.");
-        if(value){boolean first=!enabled(c,repo);prefs(c).edit().putString("enabled_repository",repo).putString("state","waiting").remove("attempt").apply();MorpheBridge.schedule(c);if(first)c.getSystemService(android.app.job.JobScheduler.class).schedule(new android.app.job.JobInfo.Builder(STARTUP_JOB,new ComponentName(c,AutomaticChecksJob.class)).setMinimumLatency(30000).setOverrideDeadline(120000).setRequiredNetworkType(android.app.job.JobInfo.NETWORK_TYPE_ANY).build());}
-        else if(enabled(c,repo)){prefs(c).edit().remove("enabled_repository").putString("state","off").apply();c.getSystemService(android.app.job.JobScheduler.class).cancel(STARTUP_JOB);}
+        if(value){boolean first=!enabled(c,repo);prefs(c).edit().putString("enabled_repository",repo).putString("state","waiting").remove("attempt").commit();MorpheBridge.schedule(c);if(first)c.getSystemService(android.app.job.JobScheduler.class).schedule(new android.app.job.JobInfo.Builder(STARTUP_JOB,new ComponentName(c,AutomaticChecksJob.class)).setMinimumLatency(30000).setOverrideDeadline(120000).setRequiredNetworkType(android.app.job.JobInfo.NETWORK_TYPE_ANY).build());}
+        else if(enabled(c,repo)){prefs(c).edit().remove("enabled_repository").putString("state","off").commit();c.getSystemService(android.app.job.JobScheduler.class).cancel(STARTUP_JOB);}
     }
     static long timestamp(String value)throws Exception {return Instant.parse(value).toEpochMilli();}
     static String decision(long now,JSONArray runs,String branch,JSONObject request)throws Exception{
@@ -55,7 +55,7 @@ final class AutomaticChecks {
     }
     static void check(Context context){
         Context c=context.getApplicationContext();String repo=AppCatalog.repository(c);SharedPreferences p=prefs(c);long now=System.currentTimeMillis();if(!enabled(c,repo)||!MorpheBridge.connected(c)||now-p.getLong("attempt",0)<15*60000L||!running.compareAndSet(false,true))return;
-        p.edit().putString("repository",repo).putLong("attempt",now).apply();
+        p.edit().putString("repository",repo).putLong("attempt",now).commit();
         try{
             String token=new PrivateAccess(c).read(repo);if(token.isEmpty())throw new GitHubClient.GitHubFailure("Revisa el acceso a GitHub.");
             JSONObject info=new JSONObject(GitHubClient.read(repo,"",token));if(!info.optBoolean("private"))throw new IllegalArgumentException("El repositorio debe seguir siendo privado.");String branch=BootstrapService.branch(info);
@@ -68,11 +68,11 @@ final class AutomaticChecks {
             if(!enabled(c,repo)||!repo.equals(AppCatalog.repository(c))||Thread.currentThread().isInterrupted())return;
             JSONObject document=new JSONObject().put("schemaVersion",1).put("source","morpheflow-manager").put("requestedAt",Instant.ofEpochMilli(now).toString()).put("requestId",java.util.UUID.randomUUID().toString());
             JSONObject body=BootstrapService.content(MESSAGE,document.toString()+"\n",file==null?null:file.getString("sha")).put("branch",branch);
-            GitHubClient.api(repo,"/contents/"+PATH,token,"PUT",body);if(repo.equals(AppCatalog.repository(c)))p.edit().putLong("requested",now).apply();record(c,repo,"requested");
+            GitHubClient.api(repo,"/contents/"+PATH,token,"PUT",body);if(repo.equals(AppCatalog.repository(c)))p.edit().putLong("requested",now).commit();record(c,repo,"requested");
         }catch(Exception error){if(repo.equals(AppCatalog.repository(c)))p.edit().putString("topic",TroubleshootingActivity.topic(error)).apply();record(c,repo,"error");}
         finally{running.set(false);}
     }
-    private static void record(Context c,String repo,String state){if(repo.equals(AppCatalog.repository(c)))prefs(c).edit().putString("repository",repo).putString("state",state).putLong("checked",System.currentTimeMillis()).apply();}
+    private static void record(Context c,String repo,String state){if(repo.equals(AppCatalog.repository(c)))prefs(c).edit().putString("repository",repo).putString("state",state).putLong("checked",System.currentTimeMillis()).commit();}
     static String label(Context c){String repo=AppCatalog.repository(c);if(!enabled(c,repo))return "Desactivado para este repositorio";String state=prefs(c).getString("state","waiting");
         switch(state){case "recent":return "GitHub ha iniciado una comprobación automática recientemente";case "pending":return "Hay una solicitud reciente; no se enviará otra repetida";case "busy":return "Hay una compilación en curso; se espera a que termine";case "requested":return "Solicitud enviada a GitHub; consulta la compilación para conocer su resultado";case "engine":return "Falta preparar el respaldo en este repositorio";case "paused":return "El workflow está pausado en GitHub; se respeta esa pausa";case "no_apps":return "No hay apps activas para comprobar";case "review":return "La solicitud existente necesita revisión; no se sobrescribe";case "clock":return "Las fechas necesitan revisión; no se envía otra solicitud";case "error":return "No se pudo confirmar la solicitud. Revisa la conexión y los permisos";default:return "Activado. Esperando la comprobación de Android";}
     }

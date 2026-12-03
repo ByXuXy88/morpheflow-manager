@@ -28,6 +28,6 @@ La interfaz de fuentes y el recorrido fuente → app → selección se revisaron
 
 ## Recuperación de comprobaciones · 0.7.8
 
-La APK de distribución firmada pasó 134 comprobaciones en Android 16 y 123 en Android 8. Incluyen 21 casos del respaldo: actividad reciente, trabajos en curso, pausas, solicitudes repetidas, fechas futuras, archivos ajenos, preparación atómica y conflictos de revisión. Otras cuatro comprobaciones de interfaz verifican que el consentimiento no se activa al cancelar.
+La APK de distribución firmada pasó 136 comprobaciones en Android 16 y 125 en Android 8. Incluyen 23 casos del respaldo: actividad reciente, trabajos en curso, pausas, solicitudes repetidas, fechas futuras, archivos ajenos, preparación atómica y conflictos de revisión. Se comprueba también que la activación y la desactivación quedan escritas en disco antes de programar o cancelar la tarea inicial. Otras cuatro comprobaciones de interfaz verifican que el consentimiento no se activa al cancelar.
 
 El respaldo emplea una solicitud limitada en el repositorio y no modifica perfiles ni claves. Conserva el temporizador de GitHub y añade el trabajo de Android como respaldo. Ninguno proporciona un plazo máximo garantizado.

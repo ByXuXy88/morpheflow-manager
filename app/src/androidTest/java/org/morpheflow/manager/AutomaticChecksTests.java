@@ -47,4 +47,14 @@ final class AutomaticChecksTests {
   Backend custom=new Backend();custom.workflow=before.replace("  workflow_dispatch:","  push:\n  workflow_dispatch:");boolean rejected=false;try{AutomaticChecks.prepare(custom);}catch(IllegalArgumentException expected){rejected=true;}c.test(rejected&&custom.writes==0,"custom push behavior is not silently replaced");
   Backend conflict=new Backend();conflict.conflict=true;rejected=false;try{AutomaticChecks.prepare(conflict);}catch(GitHubClient.GitHubFailure expected){rejected=true;}c.test(rejected&&!conflict.marker.has("automaticCheckRequests")&&!conflict.force,"concurrent repository edits are preserved");
  }
+ static void durability(android.content.Context base,AutomationChecks.Check c)throws Exception{
+  if(!Arrays.asList("ranchu","goldfish").contains(android.os.Build.HARDWARE))throw new IllegalStateException("Fixture is emulator-only");
+  android.content.Context context=new android.content.ContextWrapper(base){public android.content.SharedPreferences getSharedPreferences(String name,int mode){return super.getSharedPreferences(name+"_recovery_test_only",mode);}public android.content.Context getApplicationContext(){return this;}};
+  android.app.job.JobScheduler jobs=base.getSystemService(android.app.job.JobScheduler.class);android.app.job.JobInfo bridge=jobs.getPendingJob(MorpheBridge.JOB),startup=jobs.getPendingJob(AutomaticChecks.STARTUP_JOB);
+  context.getSharedPreferences("manager_state",0).edit().putString("github_repository","example/automation").commit();context.getSharedPreferences("morphe_bridge",0).edit().putString("folder","content://fixture/folder").commit();AutomaticChecks.prefs(context).edit().clear().commit();
+  java.io.File file=new java.io.File(base.getDataDir(),"shared_prefs/automatic_checks_recovery_test_only.xml");
+  try{AutomaticChecks.enable(context,"example/automation",true);String xml=new String(java.nio.file.Files.readAllBytes(file.toPath()),StandardCharsets.UTF_8);c.test(xml.contains("enabled_repository")&&xml.contains("example/automation"),"opt-in is durably written before the initial job is scheduled");AutomaticChecks.enable(context,"example/automation",false);xml=new String(java.nio.file.Files.readAllBytes(file.toPath()),StandardCharsets.UTF_8);c.test(!xml.contains("enabled_repository"),"opt-out is durably written before cancelling startup work");}
+  finally{jobs.cancel(AutomaticChecks.STARTUP_JOB);if(startup!=null)jobs.schedule(startup);jobs.cancel(MorpheBridge.JOB);if(bridge!=null)jobs.schedule(bridge);for(String name:new String[]{"manager_state","morphe_bridge","automatic_checks"})context.getSharedPreferences(name,0).edit().clear().commit();}
+ }
+
 }
