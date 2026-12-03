@@ -11,8 +11,8 @@ android {
         applicationId 'org.morpheflow.manager'
         minSdk 26
         targetSdk 36
-        versionCode 28
-        versionName '0.7.9'
+        versionCode 29
+        versionName '0.7.10'
         ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64' }
         testInstrumentationRunner "org.morpheflow.manager.IntegrationTestRunner"
 

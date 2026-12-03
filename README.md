@@ -6,11 +6,11 @@
 
 Una app Android para conectar **Morphe**, tu automatización de **GitHub Actions** y **Obtainium**.
 
-<p><img src="docs/images/android.svg" alt="Android 8 o posterior" height="28" /> <img src="docs/images/version.svg" alt="Beta 0.7.9" height="28" /> <a href="LICENSE"><img src="docs/images/license.svg" alt="Licencia MIT" height="28" /></a></p>
+<p><img src="docs/images/android.svg" alt="Android 8 o posterior" height="28" /> <img src="docs/images/version.svg" alt="Beta 0.7.10" height="28" /> <a href="LICENSE"><img src="docs/images/license.svg" alt="Licencia MIT" height="28" /></a></p>
 
-[Descargar APK](https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.9) · [Cómo empezar](docs/EMPEZAR.md) · [Preguntas frecuentes](docs/PREGUNTAS.md) · [Informar de un problema](https://github.com/ByXuXy88/morpheflow-manager/issues) · [Contribuir](CONTRIBUTING.md)
+[Descargar APK](https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.10) · [Cómo empezar](docs/EMPEZAR.md) · [Preguntas frecuentes](docs/PREGUNTAS.md) · [Informar de un problema](https://github.com/ByXuXy88/morpheflow-manager/issues) · [Contribuir](CONTRIBUTING.md)
 
-<a href="https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.9"><img src="docs/images/download.svg" alt="Descargar MorpheFlow Manager 0.7.9 para Android" width="310" /></a>
+<a href="https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.10"><img src="docs/images/download.svg" alt="Descargar MorpheFlow Manager 0.7.10 para Android" width="310" /></a>
 
 **Elige por app. Conserva tu firma. Actualiza con Obtainium.**
 
@@ -44,13 +44,13 @@ Parchea una app en Morphe, conecta su carpeta de copias y elige qué quieres aut
 <tr><td><img src="docs/images/android-inicio.png" alt="Inicio de MorpheFlow con primeros pasos y lista de apps" width="225" /></td><td><img src="docs/images/android-fuentes.png" alt="Fuentes de parches en MorpheFlow" width="225" /></td><td><img src="docs/images/android-ajustes.png" alt="Ajustes de MorpheFlow" width="225" /></td></tr>
 </table>
 
-Capturas de las betas 0.7.6 y 0.7.9 en un Android de demostración, sin cuentas ni datos personales. La sección Fuentes utiliza selecciones ficticias.
+Capturas de las betas 0.7.6 y 0.7.10 en un Android de demostración, sin cuentas ni datos personales. La sección Fuentes utiliza selecciones ficticias.
 
-<p align="center"><img src="docs/images/android-parches.png" alt="Selección ficticia de parches por app en MorpheFlow 0.7.9" width="260" /></p>
+<p align="center"><img src="docs/images/android-parches.png" alt="Selección ficticia de parches por app en MorpheFlow 0.7.10" width="260" /></p>
 
 ## Vídeos de instalación
 
-Dos recorridos reales, en español, grabados con la beta 0.7.6 sin audio en un emulador Android 16. Los pasos de instalación también se aplican a 0.7.9. Pulsa una vista previa para abrir o descargar el vídeo completo.
+Dos recorridos reales, en español, grabados con la beta 0.7.6 sin audio en un emulador Android 16. Los pasos de instalación también se aplican a 0.7.10. Pulsa una vista previa para abrir o descargar el vídeo completo.
 
 | 1. Instalar la app | 2. Conectarla a Obtainium |
 | --- | --- |
@@ -69,7 +69,7 @@ El primer vídeo parte de la APK ya descargada de Releases. El segundo muestra l
 
 ## Empieza por aquí
 
-1. Descarga **MorpheFlow-Manager-0.7.9.apk** en [Releases](https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.9). Es una **beta firmada de distribución** para Android 8 o posterior. Sigue [instalación y primeros pasos](docs/EMPEZAR.md).
+1. Descarga **MorpheFlow-Manager-0.7.10.apk** en [Releases](https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.10). Es una **beta firmada de distribución** para Android 8 o posterior. Sigue [instalación y primeros pasos](docs/EMPEZAR.md).
 2. Si ya tienes una automatización, conserva su repositorio y su firma. No hace falta trasladar ni volver a crear tus apps.
 3. En Morphe, configura una carpeta de copias automáticas. En MorpheFlow, conecta esa misma carpeta desde **Ajustes → Conexiones**.
 4. Prepara una app nueva comprobando su original y firma una sola vez. Decide si quieres seguir sus próximos cambios de Morphe.
