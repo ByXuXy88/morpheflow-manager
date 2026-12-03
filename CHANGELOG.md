@@ -1,5 +1,13 @@
 # Cambios
 
+## 0.7.8 · Respaldo de las comprobaciones automáticas
+
+- Activación voluntaria por repositorio desde Ajustes → Conexiones → Comprobaciones automáticas.
+- Si pasan siete horas sin que se inicie una comprobación automática, Android puede solicitar una comprobación sin depender del PC. Conserva el horario nativo de seis horas.
+- Evita solicitudes repetidas y compilaciones en curso. Respeta workflows pausados y no modifica perfiles ni firmas.
+- Preparación guiada limitada al workflow y su indicador de compatibilidad, mediante un commit atómico sin sobrescribir cambios simultáneos.
+- Estado diferenciado entre solicitud enviada y resultado de la compilación. No añade notificaciones ni permisos de Android.
+
 ## 0.7.7 · Fuentes y parches de tus apps
 
 - Inventario automático de fuentes de las apps activas, con parches elegidos por app.

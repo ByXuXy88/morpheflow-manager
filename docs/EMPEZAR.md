@@ -1,6 +1,6 @@
 # Instalación y primeros pasos
 
-Descarga **MorpheFlow-Manager-0.7.7.apk** desde [Releases](https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.7) e instálala. Necesitas Android 8 o posterior. Es una beta firmada, sin modo de depuración. Los archivos Source code que añade GitHub no son la aplicación.
+Descarga **MorpheFlow-Manager-0.7.8.apk** desde [Releases](https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.8) e instálala. Necesitas Android 8 o posterior. Es una beta firmada, sin modo de depuración. Los archivos Source code que añade GitHub no son la aplicación.
 
 Para recibir próximas versiones con Obtainium, importa el archivo **Obtainium-MorpheFlow-Manager.json** adjunto en esa publicación. Incluye las betas, filtra la APK del gestor y configura Shizuku. Revisa y confirma la importación. La instalación silenciosa requiere tener Shizuku operativo y habilitarla en los ajustes de Obtainium. Puedes elegir una comprobación cada hora en Ajustes → Actualizaciones; Android puede retrasarla. Esta frecuencia no modifica el horario de compilación de la nube.
 

@@ -63,3 +63,22 @@ Compara la última fuente estable con las fuentes declaradas en cada publicació
 Se comprueba al cambiar los perfiles, al abrir la sección si ha pasado una hora y, con la carpeta de Morphe conectada, en el trabajo de fondo de Android con ese mismo intervalo orientativo. Puedes usar «Comprobar fuentes». Android y la conexión pueden retrasarlo; la fecha indica la última consulta. Esto no acelera el horario de GitHub ni descarga fuentes dentro de Morphe.
 
 Las fuentes guardadas a mano se mantienen aparte como enlaces para Morphe. Guardar una fuente no activa ninguna app ni añade todos sus parches.
+
+
+## ¿Cómo funciona el respaldo de las comprobaciones?
+
+Es opcional y se activa para el repositorio conectado en **Ajustes → Conexiones → Comprobaciones automáticas**. Al activarlo se programa una consulta inicial de fondo; después se aprovecha la tarea de la carpeta de Morphe. Android puede aplazarla.
+
+| Situación | Qué hace Flow |
+| --- | --- |
+| GitHub ha iniciado una comprobación automática durante las últimas siete horas | Espera; no pide otra. |
+| Hay una compilación en curso | Espera a que termine. |
+| Falta una comprobación automática y no hay una solicitud reciente | Guarda una pequeña solicitud para que GitHub compruebe las apps activas. |
+| El workflow está desactivado en GitHub | Respeta la pausa. |
+| La solicitud existente tiene otro formato o las fechas no son fiables | No la sobrescribe; muestra que necesita revisión. |
+
+Necesitas la carpeta de Morphe conectada, acceso a Internet, Contents de escritura y Actions de lectura. Para preparar el soporte en un motor anterior se necesita también Workflows de escritura una vez; el asistente explica el paso y solo cambia el workflow compatible y su indicador del motor. Un workflow personalizado se conserva para revisión. No se cambian apps, opciones ni claves de firma. La plantilla nueva ya incluye el soporte.
+
+La solicitud no contiene credenciales ni datos del dispositivo. Puede consumir minutos de GitHub al iniciar una compilación. «Solicitud enviada» significa que se ha guardado, no que la actualización esté compilada o instalada: revisa GitHub y Obtainium para esas fases.
+
+Cambiar de repositorio no traslada el consentimiento. Desactivarlo detiene nuevas solicitudes; una compilación ya iniciada puede continuar. El horario nativo de GitHub se mantiene. No requiere otra cuenta, un servicio externo ni el PC encendido.

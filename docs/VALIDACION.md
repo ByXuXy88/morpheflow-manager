@@ -24,3 +24,10 @@ La infraestructura de pruebas espera ahora a la reanudación efectiva tras recre
 La APK de distribución firmada pasó 93 comprobaciones en Android 16 y 82 en Android 8: inventario de fuentes, fuentes públicas, flujo de apps y estado inicial; Android 16 incluye la navegación animada. El inventario añade 16 casos sobre agrupación, parches elegidos por fuente, exclusión de apps pausadas, conservación de perfiles, publicación sin informe, fallos de red, huellas ausentes o cambiantes, cancelación y separación entre repositorios.
 
 La interfaz de fuentes y el recorrido fuente → app → selección se revisaron en un emulador con datos ficticios. El inventario compara publicaciones; no certifica por sí solo los parches instalados. La comprobación de cada APK permanece en su ficha. Los horarios de GitHub y Android no son plazos garantizados.
+
+
+## Recuperación de comprobaciones · 0.7.8
+
+La APK de distribución firmada pasó 134 comprobaciones en Android 16 y 123 en Android 8. Incluyen 21 casos del respaldo: actividad reciente, trabajos en curso, pausas, solicitudes repetidas, fechas futuras, archivos ajenos, preparación atómica y conflictos de revisión. Otras cuatro comprobaciones de interfaz verifican que el consentimiento no se activa al cancelar.
+
+El respaldo emplea una solicitud limitada en el repositorio y no modifica perfiles ni claves. Conserva el temporizador de GitHub y añade el trabajo de Android como respaldo. Ninguno proporciona un plazo máximo garantizado.

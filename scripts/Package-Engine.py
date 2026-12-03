@@ -9,6 +9,11 @@ names+=['test/'+name for name in ['policy.test.mjs','sources.test.mjs','dedup.te
 names+=['requirements.txt','package.json','.morpheflow/engine.json']
 files={name:(engine/name).read_bytes() for name in names}
 workflow=(engine/'.github/workflows/reddit.yml').read_text(encoding='utf-8').replace('default: reddit','default: enabled').replace("    if: github.event_name == 'workflow_dispatch' || vars.AUTOMATION_ENABLED == 'true'\n",'')
+if '.morpheflow/check-request.json' not in workflow:
+    assert 'on:\n  workflow_dispatch:' in workflow and not re.search(r'^  push:',workflow,re.M)
+    workflow=workflow.replace('on:\n  workflow_dispatch:',"on:\n  push:\n    branches: [main]\n    paths:\n      - '.morpheflow/check-request.json'\n  workflow_dispatch:",1)
+marker=json.loads(files['.morpheflow/engine.json']);marker['automaticCheckRequests']=True
+files['.morpheflow/engine.json']=(json.dumps(marker,separators=(',',':'))+'\n').encode()
 files['.github/workflows/reddit.yml']=workflow.encode()
 files['.github/workflows/validate.yml']=(engine/'.github/workflows/validate.yml').read_bytes()
 files['profiles/.gitkeep']=b''

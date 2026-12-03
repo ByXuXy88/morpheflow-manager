@@ -6,11 +6,11 @@
 
 Una app Android para conectar **Morphe**, tu automatización de **GitHub Actions** y **Obtainium**.
 
-<p><img src="docs/images/android.svg" alt="Android 8 o posterior" height="28" /> <img src="docs/images/version.svg" alt="Beta 0.7.7" height="28" /> <a href="LICENSE"><img src="docs/images/license.svg" alt="Licencia MIT" height="28" /></a></p>
+<p><img src="docs/images/android.svg" alt="Android 8 o posterior" height="28" /> <img src="docs/images/version.svg" alt="Beta 0.7.8" height="28" /> <a href="LICENSE"><img src="docs/images/license.svg" alt="Licencia MIT" height="28" /></a></p>
 
-[Descargar APK](https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.7) · [Cómo empezar](docs/EMPEZAR.md) · [Preguntas frecuentes](docs/PREGUNTAS.md) · [Informar de un problema](https://github.com/ByXuXy88/morpheflow-manager/issues) · [Contribuir](CONTRIBUTING.md)
+[Descargar APK](https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.8) · [Cómo empezar](docs/EMPEZAR.md) · [Preguntas frecuentes](docs/PREGUNTAS.md) · [Informar de un problema](https://github.com/ByXuXy88/morpheflow-manager/issues) · [Contribuir](CONTRIBUTING.md)
 
-<a href="https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.7"><img src="docs/images/download.svg" alt="Descargar MorpheFlow Manager 0.7.7 para Android" width="310" /></a>
+<a href="https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.8"><img src="docs/images/download.svg" alt="Descargar MorpheFlow Manager 0.7.8 para Android" width="310" /></a>
 
 **Elige por app. Conserva tu firma. Actualiza con Obtainium.**
 
@@ -34,6 +34,7 @@ Parchea una app en Morphe, conecta su carpeta de copias y elige qué quieres aut
 | **Parches de tus apps** | Agrupa automáticamente las fuentes y los parches elegidos de las apps activas; compara las publicaciones con la última fuente estable. |
 | **Fuentes combinadas** | Admite hasta ocho fuentes GitHub distintas por app y conserva sus opciones por separado. |
 | **Actualizar con Obtainium** | Entrega el enlace con filtros de APK, firma esperada y método de instalación. |
+| **Respaldo del horario** | Con tu permiso, Android solicita una comprobación si GitHub deja de iniciarlas. No requiere el PC ni otra cuenta. |
 | **Problemas y soluciones** | Explica permisos de GitHub, credenciales caducadas, firmas y errores habituales. |
 
 ## Dentro de la app
@@ -68,7 +69,7 @@ El primer vídeo parte de la APK ya descargada de Releases. El segundo muestra l
 
 ## Empieza por aquí
 
-1. Descarga **MorpheFlow-Manager-0.7.7.apk** en [Releases](https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.7). Es una **beta firmada de distribución** para Android 8 o posterior. Sigue [instalación y primeros pasos](docs/EMPEZAR.md).
+1. Descarga **MorpheFlow-Manager-0.7.8.apk** en [Releases](https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.8). Es una **beta firmada de distribución** para Android 8 o posterior. Sigue [instalación y primeros pasos](docs/EMPEZAR.md).
 2. Si ya tienes una automatización, conserva su repositorio y su firma. No hace falta trasladar ni volver a crear tus apps.
 3. En Morphe, configura una carpeta de copias automáticas. En MorpheFlow, conecta esa misma carpeta desde **Ajustes → Conexiones**.
 4. Prepara una app nueva comprobando su original y firma una sola vez. Decide si quieres seguir sus próximos cambios de Morphe.
@@ -81,6 +82,14 @@ El motor incluido comprueba las fuentes estables y las versiones compatibles **c
 **No es una sincronización instantánea.** Las colas de GitHub, Android, las descargas y la compatibilidad pueden demorar una actualización. Cambiar solo el intervalo de Obtainium no adelanta la compilación en GitHub.
 
 El historial que muestra Morphe puede conservar una versión antigua aunque el APK instalado ya se haya actualizado mediante Flow. **Estado real de los parches** permite comprobar ese caso sin reescribir el historial privado de Morphe. [Explicación y límites](docs/PREGUNTAS.md).
+
+## Si GitHub deja de comprobar tus apps
+
+Activa **Ajustes → Conexiones → Comprobaciones automáticas**. Con tu consentimiento por repositorio, Flow puede guardar una solicitud en tu GitHub privado si pasan siete horas sin que se inicie una comprobación automática. Android ejecuta este respaldo y puede retrasarlo. El PC no necesita estar encendido.
+
+Se conserva el horario nativo de seis horas; se evitan solicitudes repetidas y se espera a las compilaciones en curso. Una solicitud enviada no confirma una compilación correcta ni una instalación. Puedes desactivar el respaldo sin pausar tus apps. [Cómo funciona y permisos](docs/PREGUNTAS.md#cómo-funciona-el-respaldo-de-las-comprobaciones).
+
+<p align="center"><img src="docs/images/android-comprobaciones.png" alt="Ajuste de respaldo automático desactivado antes del consentimiento" width="260" /></p>
 
 ## Estado de esta beta
 

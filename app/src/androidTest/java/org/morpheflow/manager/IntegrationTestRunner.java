@@ -23,6 +23,8 @@ public class IntegrationTestRunner extends Instrumentation {
     @Override public void onStart() {
         Bundle result = new Bundle();
         try {
+            if("true".equals(testArguments.getString("automatic_ui","false"))){AutomaticChecksUi.run(this,this::check);result.putString("stream","OK: "+passed+" automatic check UI tests passed\n");finish(Activity.RESULT_OK,result);return;}
+            if("true".equals(testArguments.getString("automatic_checks","false"))){AutomaticChecksTests.run(this::check);result.putString("stream","OK: "+passed+" automatic check recovery tests passed\n");finish(Activity.RESULT_OK,result);return;}
             if("true".equals(testArguments.getString("source_live","false"))){SourceCatalogChecks.live(getTargetContext(),this::check);result.putString("stream","OK: "+passed+" live source checks passed (read only)\n");finish(Activity.RESULT_OK,result);return;}
             if("true".equals(testArguments.getString("source_demo","false"))){SourceCatalogChecks.demo(getTargetContext());result.putString("stream","OK: synthetic source gallery prepared on emulator\n");finish(Activity.RESULT_OK,result);return;}
             if("true".equals(testArguments.getString("source_catalog","false"))){SourceCatalogChecks.run(getTargetContext(),this::check);result.putString("stream","OK: "+passed+" source catalog checks passed\n");finish(Activity.RESULT_OK,result);return;}

@@ -16,8 +16,10 @@
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="false">
         <service android:name=".MorpheBridgeJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="true" />
+        <service android:name=".AutomaticChecksJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="true" />
         <activity android:name=".MorpheBridgeActivity" android:exported="false" />
         <activity android:name=".PatchStateActivity" android:exported="false" />
+        <activity android:name=".AutomaticChecksActivity" android:exported="false" />
         <activity android:name=".TroubleshootingActivity" android:exported="false" />
         <activity android:name=".BootstrapActivity" android:exported="false" />
         <activity android:name=".AutomationActivity" android:exported="false" />

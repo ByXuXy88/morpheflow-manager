@@ -300,6 +300,7 @@ public final class MainActivity extends AppCompatActivity {
                 setting("Conectar Morphe","Una carpeta compartida; después se detectan las selecciones","sources",()->startActivity(new Intent(this,MorpheBridgeActivity.class)));
                 setting("Importar selecciones manualmente","Alternativa si no utilizas la carpeta de copias","download",()->startActivity(new Intent(this,AutomationActivity.class)));
                 heading("Automatización en la nube","cloud");
+                setting("Comprobaciones automáticas","Respaldo desde el móvil si GitHub deja de iniciarlas","cloud",()->startActivity(new Intent(this,AutomaticChecksActivity.class)));
                 setting("GitHub y compilaciones","Repositorio, acceso y resultados","cloud",()->startActivity(new Intent(this,GitHubActivity.class)));
                 setting("Preparación inicial","Preparar el motor y la firma una sola vez","info",()->startActivity(new Intent(this,BootstrapActivity.class)));
                 heading("Instalación","download");
