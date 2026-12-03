@@ -235,7 +235,9 @@ public final class MainActivity extends AppCompatActivity {
         new MaterialAlertDialogBuilder(this).setTitle("Buscar").setView(box).setNegativeButton("Cancelar",null).setNeutralButton("Borrar",(d,w)->{filter="";render();}).setPositiveButton("Buscar",(d,w)->{filter=field.getText()==null?"":field.getText().toString().trim();render();}).show();
     }
     private void sourcesPage() {
-        page.addView(text("Tus fuentes de parches",24,design.ink,true),margin(0,12,0,12));
+        page.addView(text("Parches de tus apps",24,design.ink,true),margin(0,12,0,12));
+        page.addView(new SourcesDashboard(this,filter,reverseSort,this::openSourceInMorphe),matchWrap());
+        page.addView(text("Fuentes guardadas a mano",18,design.ink,true),margin(0,8,0,12));
         sourceList=column();page.addView(sourceList,margin(0,0,0,12));
         setting("Añadir fuente","GitHub, GitLab o manifiesto JSON","add",()->showAddSourceDialog());
         setting("Gestionar en Morphe","Ver parches, opciones y compatibilidad","sources",()->openMorphe());

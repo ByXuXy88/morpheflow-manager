@@ -1,5 +1,18 @@
 # Cambios
 
+## 0.7.7 · Fuentes y parches de tus apps
+
+- Inventario automático de fuentes de las apps activas, con parches elegidos por app.
+- Comparación entre fuentes estables y publicaciones verificadas; acceso al estado real del APK.
+- Consulta al cambiar los perfiles y comprobación de fondo aproximadamente cada hora, sujeta a Android.
+- Las apps pausadas o por preparar quedan fuera. No se modifican selecciones ni se añaden parches.
+- Créditos visibles, capturas y dos vídeos reales de instalación y conexión con Obtainium.
+
+## 0.7.5–0.7.6 · Compatibilidad
+
+- Importación de PKCS12 modernos en Android antiguos y reconocimiento de firmas de APK en Android 9.
+- Matriz de comprobaciones en Android 8, Android 9 y tableta Android 16.
+
 ## 0.7.4 · Beta de distribución
 
 - APK de distribución sin modo de depuración.

@@ -24,6 +24,7 @@ final class AppCatalog {
         JSONArray small=new JSONArray();for(int i=0;i<entries.length();i++)small.put(summary(entries.getJSONObject(i)));
         if(!repo.equals(repository(c)))return;
         prefs(c).edit().putString("repository",repo).putString("apps",small.toString()).putBoolean("success",true).putLong("checked",System.currentTimeMillis()).putLong("attempt",System.currentTimeMillis()).commit();
+        SourceCatalog.profilesChanged(c,small);
     }
     static JSONArray known(Context c){SharedPreferences p=prefs(c);if(!repository(c).equals(p.getString("repository","")))return new JSONArray();try{return new JSONArray(p.getString("apps","[]"));}catch(Exception ignored){return new JSONArray();}}
     static boolean hasSnapshot(Context c){return repository(c).equals(prefs(c).getString("repository",""))&&prefs(c).contains("checked");}

@@ -52,3 +52,14 @@ Sí. En Morphe, mantén pulsada una app, selecciona las que ya hayas decidido ge
 Ocultar solo ordena la lista de Morphe: no desinstala las apps, no actualiza sus parches, no cambia sus selecciones guardadas ni pausa sus perfiles de Flow. Comprueba primero su estado real. En Flow puedes filtrar por **Automáticas**, **Por preparar** o **Pausadas**. Los juegos o las apps temporales pueden quedarse fuera de la automatización.
 
 Una app nueva necesita comprobar su original, firma y selección antes de automatizarla. El seguimiento de cambios se decide por app: no sustituye tus perfiles existentes sin autorización.
+
+
+## ¿La sección Fuentes se rellena sola?
+
+Sí. «Parches de tus apps» lee los perfiles activos de tu repositorio y agrupa sus fuentes y parches elegidos. Las apps pausadas o por preparar quedan fuera. Toca una fuente y después una app para ver su selección guardada o abrir «Estado real del APK».
+
+Compara la última fuente estable con las fuentes declaradas en cada publicación verificable. Un informe antiguo o incompleto aparece sin verificación; no se deducen los parches del APK a partir de su número de versión. Una versión nueva de fuente puede producir exactamente el mismo APK para tu selección.
+
+Se comprueba al cambiar los perfiles, al abrir la sección si ha pasado una hora y, con la carpeta de Morphe conectada, en el trabajo de fondo de Android con ese mismo intervalo orientativo. Puedes usar «Comprobar fuentes». Android y la conexión pueden retrasarlo; la fecha indica la última consulta. Esto no acelera el horario de GitHub ni descarga fuentes dentro de Morphe.
+
+Las fuentes guardadas a mano se mantienen aparte como enlaces para Morphe. Guardar una fuente no activa ninguna app ni añade todos sus parches.

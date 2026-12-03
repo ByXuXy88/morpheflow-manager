@@ -11,10 +11,19 @@ import java.util.*;
 
 /** Read-only publication evidence; never infers installed patches from versionName alone. */
 final class PublishedBuild {
-    static JSONObject sourceState(JSONObject built,JSONObject latest)throws Exception{String version=GitHubClient.stablePatchBundleVersion(latest),digest="";JSONArray assets=latest.getJSONArray("assets");for(int i=0;i<assets.length();i++)if(assets.getJSONObject(i).optString("name").endsWith(".mpp"))digest=assets.getJSONObject(i).optString("digest");boolean sameVersion=version.replaceFirst("^v","").equals(built.getString("version").replaceFirst("^v",""));String state=!sameVersion?"version":digest.isEmpty()?"unknown":digest.equalsIgnoreCase("sha256:"+built.optString("sha256"))?"same":"bytes";return new JSONObject().put("version",version).put("state",state);}
+    static JSONObject sourceState(JSONObject built,JSONObject latest)throws Exception{String version=GitHubClient.stablePatchBundleVersion(latest),digest="";JSONArray assets=latest.getJSONArray("assets");for(int i=0;i<assets.length();i++)if(assets.getJSONObject(i).optString("name").endsWith(".mpp"))digest=assets.getJSONObject(i).optString("digest");boolean sameVersion=version.replaceFirst("^v","").equals(built.getString("version").replaceFirst("^v",""));String state=!sameVersion?"version":!digest.matches("sha256:[a-fA-F0-9]{64}")||!built.optString("sha256").matches("[a-fA-F0-9]{64}")?"unknown":digest.equalsIgnoreCase("sha256:"+built.optString("sha256"))?"same":"bytes";return new JSONObject().put("version",version).put("state",state);}
     static JSONObject latest(String repo,String filename,JSONObject profile,String token)throws Exception{
+        AutomationProfile.filename(filename);
+        return latestFromReleases(repo,filename,profile,token,releases(repo,token));
+    }
+    static JSONArray releases(String repo,String token)throws Exception{
+        JSONArray out=new JSONArray();
+        for(int page=1;page<=5;page++){JSONArray batch=new JSONArray(GitHubClient.read(repo,"/releases?per_page=30&page="+page,token));for(int i=0;i<batch.length();i++)out.put(batch.getJSONObject(i));if(batch.length()<30)break;}
+        return out;
+    }
+    static JSONObject latestFromReleases(String repo,String filename,JSONObject profile,String token,JSONArray releases)throws Exception{
         AutomationProfile.filename(filename);String prefix=filename.substring(0,filename.length()-5)+"-";JSONObject newest=null;
-        for(int page=1;page<=5;page++){JSONArray releases=new JSONArray(GitHubClient.read(repo,"/releases?per_page=30&page="+page,token));for(int i=0;i<releases.length();i++){JSONObject r=releases.getJSONObject(i);if(!r.optBoolean("draft")&&!r.optBoolean("prerelease")&&r.optString("tag_name").startsWith(prefix)&&(newest==null||r.optString("published_at").compareTo(newest.optString("published_at"))>0))newest=r;}if(releases.length()<30)break;}
+        for(int i=0;i<releases.length();i++){JSONObject r=releases.getJSONObject(i);if(!r.optBoolean("draft")&&!r.optBoolean("prerelease")&&r.optString("tag_name").startsWith(prefix)&&(newest==null||r.optString("published_at").compareTo(newest.optString("published_at"))>0))newest=r;}
         if(newest==null)throw new IllegalArgumentException("No se encontró una publicación verificable de esta app. Consulta su compilación en GitHub.");
         JSONArray assets=newest.getJSONArray("assets");JSONObject asset=null;for(int i=0;i<assets.length();i++)if(assets.getJSONObject(i).optString("name").equals("manifest.json")){if(asset!=null)throw new IllegalArgumentException("Publicación ambigua.");asset=assets.getJSONObject(i);}
         if(asset==null||asset.optLong("id")<1||asset.optLong("size")>131072)throw new IllegalArgumentException("La publicación no tiene un informe de verificación compatible.");
