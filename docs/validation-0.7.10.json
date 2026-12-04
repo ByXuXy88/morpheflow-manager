@@ -120,5 +120,30 @@
     "flowProvenanceMatched": true
   },
   "distribution": "stable promotion of the identical previously signed APK",
-  "stablePromotionDate": "2026-12-04"
+  "stablePromotionDate": "2026-12-04",
+  "cleanBootstrapLive": {
+    "officialApkUnchanged": true,
+    "emulatorApi": 36,
+    "managerDataInitiallyEmpty": true,
+    "realPrivateRepositoryInitiallyEmpty": true,
+    "enginePreparedThroughWizard": true,
+    "newPkcs12ImportedThroughWizard": true,
+    "encryptedSigningSecretsCreatedThroughWizard": true,
+    "firstProfileCreatedThroughUi": true,
+    "firstRealCloudBuildSucceeded": true,
+    "apkDigestAndFreshSigningIdentityVerified": true,
+    "productionConfigurationPreserved": true,
+    "inputTransport": "private emulator-only protected form entry; no service or preferences injection",
+    "inputs": "existing authentication, freshly generated disposable PKCS12, synthetic known Morphe selection and verified original APK",
+    "scopeLimit": "does not test creating another GitHub account/token or a new native Morphe patch in this emulator",
+    "baselineTrigger": "manual, excluded from unattended observation"
+  },
+  "extendedUnattendedObservation": {
+    "durationHours": 72,
+    "samplingIntervalHours": 6,
+    "state": "pending real elapsed time and observations",
+    "policy": "read only; no manual dispatch/retry/install/receipt repair",
+    "phoneOfflineMeans": "unknown, not installation failure",
+    "noUpstreamNoveltyMeans": "new update installation not demonstrated in that interval"
+  }
 }
