@@ -118,5 +118,7 @@
     "firstInstallAndOnboardingPreserved": true,
     "dependencyWarningRemoved": true,
     "flowProvenanceMatched": true
-  }
+  },
+  "distribution": "stable promotion of the identical previously signed APK",
+  "stablePromotionDate": "2026-12-04"
 }

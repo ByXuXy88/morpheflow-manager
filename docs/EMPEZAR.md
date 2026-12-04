@@ -1,6 +1,6 @@
 # Instalación y primeros pasos
 
-Descarga **MorpheFlow-Manager-0.7.10.apk** desde [Releases](https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.10) e instálala. Necesitas Android 8 o posterior. Es una beta firmada, sin modo de depuración. Los archivos Source code que añade GitHub no son la aplicación.
+Descarga **MorpheFlow-Manager-0.7.10.apk** desde [Releases](https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.10) e instálala. Necesitas Android 8 o posterior. Es la versión estable firmada, sin modo de depuración. Los archivos Source code que añade GitHub no son la aplicación.
 
 Para recibir próximas versiones con Obtainium, importa el archivo **Obtainium-MorpheFlow-Manager.json** adjunto en esa publicación. Incluye las betas, filtra la APK del gestor y configura Shizuku. Revisa y confirma la importación. La instalación silenciosa requiere tener Shizuku operativo y habilitarla en los ajustes de Obtainium. Puedes elegir una comprobación cada hora en Ajustes → Actualizaciones; Android puede retrasarla. Esta frecuencia no modifica el horario de compilación de la nube.
 
@@ -11,7 +11,7 @@ Si usabas la beta local compatible, actualiza **sin desinstalar**. El APK conser
 1. [Instalar MorpheFlow Manager](https://github.com/ByXuXy88/morpheflow-manager/releases/download/v0.7.6/01-instalar-morpheflow.mp4): desde la APK descargada hasta el primer inicio.
 2. [Conectar Obtainium](https://github.com/ByXuXy88/morpheflow-manager/releases/download/v0.7.6/02-conectar-obtainium.mp4): importar la configuración pública y comprobar la versión instalada.
 
-Son demostraciones reales de la beta 0.7.6 sin cuentas ni datos personales; los pasos se mantienen en 0.7.7. La instalación silenciosa requiere configurar Shizuku y sus permisos; el segundo vídeo muestra el seguimiento de actualizaciones.
+Son demostraciones reales de la beta 0.7.6 sin cuentas ni datos personales; los pasos se mantienen en 0.7.10. La instalación silenciosa requiere configurar Shizuku y sus permisos; el segundo vídeo muestra el seguimiento de actualizaciones.
 
 ## Si ya tienes MorpheFlow funcionando
 

@@ -1,5 +1,15 @@
 # Cambios
 
+## 0.7.10 · Versión estable · 4 de diciembre de 2026
+
+- Promoción de la misma APK firmada que se distribuyó como beta: no requiere reinstalar ni cambiar la firma.
+- Fuentes con avatar, versión y fecha; detalle de parches por app, descripciones, compatibilidad y opciones públicas. Corrección del espacio reservado a títulos largos y contadores.
+- Matriz completa: 1065 comprobaciones en Android 8, 9 y 16; motor con 29 pruebas de Node y 25 de Python.
+- Dos recorridos completos con apps nuevas en Android 17: Morphe, detección en Flow, preparación, compilación, Obtainium, firma y APK instalado.
+- Cambio de selección en Morphe seguido automáticamente hasta una actualización instalada, conservando los datos aunque no cambie la versión de la app.
+- Revisión de catorce APK existentes procedentes de ocho repositorios de parches; ayuda para el selector de archivos de Android y las dependencias opcionales de parches.
+- [Validación y límites](docs/VALIDACION.md): las ejecuciones manuales de aceptación no garantizan los plazos del trabajo en segundo plano.
+
 ## 0.7.8 · Respaldo de las comprobaciones automáticas
 
 - Activación voluntaria por repositorio desde Ajustes → Conexiones → Comprobaciones automáticas.
