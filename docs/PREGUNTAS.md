@@ -44,6 +44,20 @@ Actualiza Manager a 0.7.5 o posterior: corrige la lectura de almacenes PKCS12 mo
 
 En Android 9 y algunas versiones posteriores, el analizador del sistema necesita una petición adicional para devolver sus certificados. Manager 0.7.6 incluye esa compatibilidad y conserva el certificado actual y el historial de rotación. Actualiza el gestor y vuelve a elegir el APK. Si la identidad sigue siendo ambigua, no se permite automatizarlo: revisa que sea el original correcto y no un contenedor XAPK o APKM.
 
+## ¿El selector de archivos muestra «No se puede cargar contenido»?
+
+Abre el menú lateral del selector de Android y entra en **Descargas**. Busca el APK dentro de esa ubicación o selecciónalo directamente. En la prueba física, la búsqueda general del sistema falló, pero la búsqueda dentro de Descargas permitió abrir el mismo archivo. No necesitas moverlo ni conceder acceso a todos los archivos.
+
+Elige el **original sin parchear**. Si seleccionas el APK instalado o uno que ya tiene tu firma de Morphe, Flow lo rechaza y mantiene desactivada la automatización hasta comprobar un original válido.
+
+## ¿La app parcheada pide microG RE?
+
+Algunos parches, como **GmsCore support**, necesitan componentes adicionales para funciones concretas. Flow conserva la selección de Morphe; no instala esos componentes automáticamente. La firma correcta y una compilación terminada no demuestran que todas las funciones de la app funcionen.
+
+Si no necesitas ese parche, abre **Morphe → Ajustes → Modo Experto**, vuelve a preparar la app con su original y desmarca **GmsCore support** antes de parchear. Puedes volver después al modo simple. Si prefieres conservarlo, sigue las instrucciones de su autor para sus dependencias.
+
+Con **Seguir mis cambios en Morphe** activado, guarda una nueva copia desde Morphe y permite que Flow la lea. La selección actualizada se usará en la próxima compilación; después Obtainium debe descargar e instalar esa publicación. Hasta entonces, el APK instalado conserva la selección anterior. Se comprobó el traslado automático de una selección de cinco a cuatro parches, su compilación y su actualización mediante Obtainium sin reinstalar desde cero. El aviso desapareció al abrir la nueva compilación.
+
 
 ## ¿Puedo ocultar en Morphe las apps que ya gestiona Flow?
 

@@ -1,0 +1,122 @@
+{
+  "release": "0.7.10",
+  "validatedDate": "2026-12-04",
+  "apkSha256": "780a6121e12598af43fb753ebaa636726e68bb1b29c8c66ffd0cd696a4698b48",
+  "virtualDevices": [
+    {
+      "passed": true,
+      "api": 26,
+      "release": "0.7.10",
+      "apkSha256": "780a6121e12598af43fb753ebaa636726e68bb1b29c8c66ffd0cd696a4698b48",
+      "counts": {
+        "portable": 138,
+        "preparation_ui": 14,
+        "appearance_matrix": 7,
+        "bootstrap_ui": 16,
+        "navigation_motion": 11,
+        "morphe_bridge": 31,
+        "app_workflow": 39,
+        "setup_status": 12,
+        "public_source": 15,
+        "source_catalog": 16,
+        "source_appearance": 11,
+        "source_visual": 9,
+        "source_visual_large": 9,
+        "automatic_checks": 23,
+        "automatic_ui": 4
+      },
+      "total": 355
+    },
+    {
+      "passed": true,
+      "api": 28,
+      "release": "0.7.10",
+      "apkSha256": "780a6121e12598af43fb753ebaa636726e68bb1b29c8c66ffd0cd696a4698b48",
+      "counts": {
+        "portable": 138,
+        "preparation_ui": 14,
+        "appearance_matrix": 7,
+        "bootstrap_ui": 16,
+        "navigation_motion": 11,
+        "morphe_bridge": 31,
+        "app_workflow": 39,
+        "setup_status": 12,
+        "public_source": 15,
+        "source_catalog": 16,
+        "source_appearance": 11,
+        "source_visual": 9,
+        "source_visual_large": 9,
+        "automatic_checks": 23,
+        "automatic_ui": 4
+      },
+      "total": 355
+    },
+    {
+      "passed": true,
+      "api": 36,
+      "release": "0.7.10",
+      "apkSha256": "780a6121e12598af43fb753ebaa636726e68bb1b29c8c66ffd0cd696a4698b48",
+      "counts": {
+        "portable": 138,
+        "preparation_ui": 14,
+        "appearance_matrix": 7,
+        "bootstrap_ui": 16,
+        "navigation_motion": 11,
+        "morphe_bridge": 31,
+        "app_workflow": 39,
+        "setup_status": 12,
+        "public_source": 15,
+        "source_catalog": 16,
+        "source_appearance": 11,
+        "source_visual": 9,
+        "source_visual_large": 9,
+        "automatic_checks": 23,
+        "automatic_ui": 4
+      },
+      "total": 355
+    }
+  ],
+  "totalVirtualChecks": 1065,
+  "engine": {
+    "nodePassed": 29,
+    "pythonPassed": 25
+  },
+  "physicalAndroid": 17,
+  "newAppEndToEnd": {
+    "count": 2,
+    "steps": [
+      "native Morphe selection and patch",
+      "Shizuku installation and launch",
+      "Morphe backup without signing key",
+      "Flow automatic detection",
+      "original identity verification and guided profile creation",
+      "individual manually requested cloud build",
+      "Obtainium import and Shizuku update",
+      "installed APK SHA256 and certificate match",
+      "launch preserving onboarding"
+    ],
+    "patchedApkAsOriginalRejected": true,
+    "existingProfilesPreserved": 14,
+    "existingAppArtifactRegressionMatches": 14,
+    "repeatBuildUnchangedReleaseAndAsset": true,
+    "existingPatchRepositoriesCovered": 8
+  },
+  "limitations": [
+    "Physical workflows were individual manual acceptance, not proof of scheduler timing.",
+    "Installed-byte provenance does not prove every patch function or every supported source.",
+    "Android and GitHub background timing is not guaranteed."
+  ],
+  "privateDataIncluded": false,
+  "nativeSelectionFollowChange": {
+    "beforePatchCount": 5,
+    "afterPatchCount": 4,
+    "automaticProfileUpdate": true,
+    "individualCloudBuildPassed": true,
+    "physicalUpdate": "passed",
+    "sameAppVersionUpdateDetected": true,
+    "installedBytesAndSignatureMatched": true,
+    "firstInstallAndOnboardingPreserved": true,
+    "dependencyWarningRemoved": true,
+    "flowProvenanceMatched": true
+  }
+}
