@@ -56,6 +56,23 @@ final class AppWorkflowChecks {
         JSONObject manifest=new JSONObject().put("schemaVersion",2).put("package","org.example.bridge").put("tag","fixture-1").put("version","1.0").put("versionCode",123).put("sha256","d".repeat(64)).put("certificateSha256","b".repeat(64)).put("patchSources",new JSONArray().put(new JSONObject().put("repository","MorpheApp/morphe-patches").put("version","v2.4.0").put("sha256","e".repeat(64))));
         JSONObject release=new JSONObject().put("tag_name","fixture-1").put("assets",new JSONArray().put(new JSONObject().put("name","Fixture.apk").put("digest","sha256:"+"d".repeat(64))));
         PublishedBuild.validate(cloud,release,manifest);c.test(true,"publication evidence binds package release signing identity and APK digest");
+        String[][] renamedPackages={
+            {"com.google.android.youtube","app.morphe.android.youtube"},
+            {"com.google.android.apps.youtube.music","app.morphe.android.apps.youtube.music"}
+        };
+        for(String[] packages:renamedPackages){
+            JSONObject renamed=new JSONObject(cloud.toString()).put("package",packages[0]).put("outputPackage",packages[1]);
+            JSONObject row=AppCatalog.summary(new JSONObject().put("file","fixture.json").put("profile",renamed));
+            c.test(packages[0].equals(row.getString("package"))&&packages[1].equals(AutomationProfile.installedPackage(row)),"home keeps its source profile key and resolves the patched installation: "+packages[1]);
+            PublishedBuild.validate(renamed,release,new JSONObject(manifest.toString()).put("package",packages[1]));
+            boolean stockRejected=false;
+            try{PublishedBuild.validate(renamed,release,new JSONObject(manifest.toString()).put("package",packages[0]));}catch(IllegalArgumentException e){stockRejected=true;}
+            c.test(stockRejected,"the original package cannot pass as a renamed published build");
+        }
+        c.test(AutomationProfile.installedPackage(cloud).equals(cloud.getString("package")),"unchanged profiles still use the original package");
+        JSONObject invalidOutput=new JSONObject(cloud.toString()).put("outputPackage",JSONObject.NULL).put("enabled",true);
+        boolean invalidRejected=false;try{AutomationProfile.installedPackage(invalidOutput);}catch(IllegalArgumentException e){invalidRejected=true;}
+        c.test(invalidRejected,"malformed output IDs never fall back to the original package");
         boolean rejected=false;try{PublishedBuild.validate(cloud,release,new JSONObject(manifest.toString()).put("package","org.other.app"));}catch(Exception e){rejected=true;}c.test(rejected,"another app manifest cannot describe the selected installation");
         rejected=false;try{PublishedBuild.validate(cloud,release,new JSONObject(manifest.toString()).put("certificateSha256","c".repeat(64)));}catch(Exception e){rejected=true;}c.test(rejected,"a publication with another signing certificate is not trusted");
         rejected=false;try{PublishedBuild.validate(cloud,release,new JSONObject(manifest.toString()).put("tag","other-tag"));}catch(Exception e){rejected=true;}c.test(rejected,"manifest cannot be borrowed from another publication");
@@ -70,6 +87,10 @@ final class AppWorkflowChecks {
         JSONObject ownProfile=new JSONObject().put("package",context.getPackageName()).put("expectedPatchedCertificate",cert);java.security.MessageDigest digest=java.security.MessageDigest.getInstance("SHA-256");try(java.io.InputStream in=new java.io.FileInputStream(own.applicationInfo.sourceDir)){byte[] b=new byte[65536];int n;while((n=in.read(b))!=-1)digest.update(b,0,n);}String actual=hex(digest.digest());
         c.test(PublishedBuild.installed(context,ownProfile,new JSONObject().put("sha256",actual)).getString("state").equals("same"),"installed APK equality is established by its actual bytes and signing identity");
         c.test(PublishedBuild.installed(context,ownProfile,new JSONObject().put("sha256","0".repeat(64))).getString("state").equals("different"),"same app version cannot stand in for matching APK bytes");
+        JSONObject renamedInstalled=new JSONObject(ownProfile.toString()).put("package","org.example.stock").put("outputPackage",context.getPackageName());
+        c.test(InstalledAppState.inspect(context,renamedInstalled).state==1,"verify the actual installed APK under the output identity instead of the source ID");
+        c.test(PublishedBuild.installed(context,renamedInstalled,new JSONObject().put("sha256",actual)).getString("state").equals("same"),"hash installed bytes using the renamed output package");
+        c.test(InstalledAppState.inspect(context,renamedInstalled.put("expectedPatchedCertificate","0".repeat(64))).state==-1,"an output package match does not bypass signature verification");
         c.test(PublishedBuild.installed(context,new JSONObject(ownProfile.toString()).put("expectedPatchedCertificate","0".repeat(64)),new JSONObject().put("sha256",actual)).getString("state").equals("signature"),"matching bytes do not bypass the expected signing identity");
     }
     private static String hex(byte[] bytes){StringBuilder out=new StringBuilder();for(byte b:bytes)out.append(String.format(java.util.Locale.ROOT,"%02x",b&255));return out.toString();}
