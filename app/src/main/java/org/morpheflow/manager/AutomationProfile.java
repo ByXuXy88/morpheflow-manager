@@ -9,13 +9,22 @@ final class AutomationProfile {
     static void filename(String name) {
         if(name==null || !name.matches("[a-z][a-z0-9-]*\\.json"))throw new IllegalArgumentException("Nombre de perfil no válido.");
     }
+    /** The source package keys the profile; only the output identifies an installed build. */
+    static String installedPackage(JSONObject profile) {
+        Object value=profile.opt(profile.has("outputPackage")?"outputPackage":"package");
+        if(!(value instanceof String)||!packageId((String)value))
+            throw new IllegalArgumentException("El identificador de instalación no es válido.");
+        return (String)value;
+    }
+    private static boolean packageId(String pkg){return pkg.matches("[A-Za-z0-9_]+(?:\\.[A-Za-z0-9_]+)+");}
     static boolean enabled(JSONObject profile) {return !Boolean.FALSE.equals(profile.opt("enabled"));}
     static String activationProblem(JSONObject profile) {return activationProblem(profile,"");}
     static String activationProblem(JSONObject profile,String filename) {
         if(Boolean.FALSE.equals(profile.opt("selectionVerified")))return "La selección de parches todavía no está verificada.";
         JSONArray patches=profile.optJSONArray("selectedPatches");
         if(patches==null || patches.length()==0)return "Falta la selección de parches.";
-        if(!profile.optString("package").matches("[A-Za-z0-9_]+(?:\\.[A-Za-z0-9_]+)+"))return "Falta identificar la app.";
+        if(!packageId(profile.optString("package")))return "Falta identificar la app.";
+        try{installedPackage(profile);}catch(IllegalArgumentException e){return e.getMessage();}
         if(!profile.optString("patchRepository").matches("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+"))return "Falta identificar la fuente de parches.";
         for(String key:new String[]{"expectedOriginalCertificate","expectedPatchedCertificate"})
             if(!profile.optString(key).matches("(?i)[0-9a-f]{64}"))return "Falta verificar la firma del original o la firma personal.";

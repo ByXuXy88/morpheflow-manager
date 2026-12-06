@@ -18,7 +18,13 @@ final class AppCatalog {
     static String digest(String text)throws Exception{StringBuilder out=new StringBuilder();for(byte b:java.security.MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8)))out.append(String.format(Locale.ROOT,"%02x",b&255));return out.toString();}
     static JSONObject summary(JSONObject entry)throws Exception{
         JSONObject p=entry.getJSONObject("profile");AutomationProfile.filename(entry.getString("file"));NewAppPlan.id(p.getString("package"));
-        return new JSONObject().put("file",entry.getString("file")).put("package",p.getString("package")).put("name",p.optString("name",p.getString("package"))).put("enabled",AutomationProfile.enabled(p)).put("selection",fingerprint(BridgeSelections.profileSources(p)));
+        JSONObject row=new JSONObject().put("file",entry.getString("file")).put("package",p.getString("package")).put("name",p.optString("name",p.getString("package"))).put("enabled",AutomationProfile.enabled(p)).put("selection",fingerprint(BridgeSelections.profileSources(p)));
+        if(p.has("outputPackage")){
+            String output;
+            try{output=AutomationProfile.installedPackage(p);}catch(IllegalArgumentException invalid){output="";}
+            row.put("outputPackage",output);
+        }
+        return row;
     }
     static void store(Context c,String repo,JSONArray entries)throws Exception{
         JSONArray small=new JSONArray();for(int i=0;i<entries.length();i++)small.put(summary(entries.getJSONObject(i)));

@@ -16,7 +16,7 @@ final class InstalledAppState {
     static InstalledAppState inspect(Context context,JSONObject profile){
         try {
             PackageManager manager=context.getPackageManager();
-            PackageInfo info=manager.getPackageInfo(profile.getString("package"),Build.VERSION.SDK_INT>=28?PackageManager.GET_SIGNING_CERTIFICATES:PackageManager.GET_SIGNATURES);
+            PackageInfo info=manager.getPackageInfo(AutomationProfile.installedPackage(profile),Build.VERSION.SDK_INT>=28?PackageManager.GET_SIGNING_CERTIFICATES:PackageManager.GET_SIGNATURES);
             Signature[] signatures=Build.VERSION.SDK_INT>=28?(info.signingInfo==null?null:info.signingInfo.getApkContentsSigners()):info.signatures;
             String version=info.versionName==null?"":info.versionName;
             if(signatures==null||signatures.length!=1)return new InstalledAppState(0,"○ Instalada · firma sin verificar");
