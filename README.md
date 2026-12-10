@@ -6,11 +6,11 @@
 
 Una app Android para conectar **Morphe**, tu automatización de **GitHub Actions** y **Obtainium**.
 
-<p><img src="docs/images/android.svg" alt="Android 8 o posterior" height="28" /> <img src="docs/images/version.svg" alt="Estable 0.7.10" height="28" /> <a href="LICENSE"><img src="docs/images/license.svg" alt="Licencia MIT" height="28" /></a></p>
+<p><img src="docs/images/android.svg" alt="Android 8 o posterior" height="28" /> <img src="docs/images/version.svg" alt="Estable 0.7.11" height="28" /> <a href="LICENSE"><img src="docs/images/license.svg" alt="Licencia MIT" height="28" /></a></p>
 
-[Descargar APK](https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.10) · [Cómo empezar](docs/EMPEZAR.md) · [Preguntas frecuentes](docs/PREGUNTAS.md) · [Informar de un problema](https://github.com/ByXuXy88/morpheflow-manager/issues) · [Contribuir](CONTRIBUTING.md)
+[Descargar APK](https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.11) · [Cómo empezar](docs/EMPEZAR.md) · [Preguntas frecuentes](docs/PREGUNTAS.md) · [Informar de un problema](https://github.com/ByXuXy88/morpheflow-manager/issues) · [Contribuir](CONTRIBUTING.md)
 
-<a href="https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.10"><img src="docs/images/download.svg" alt="Descargar MorpheFlow Manager 0.7.10 para Android" width="310" /></a>
+<a href="https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.11"><img src="docs/images/download.svg" alt="Descargar MorpheFlow Manager 0.7.11 para Android" width="310" /></a>
 
 **Elige por app. Conserva tu firma. Actualiza con Obtainium.**
 
@@ -69,7 +69,7 @@ El primer vídeo parte de la APK ya descargada de Releases. El segundo muestra l
 
 ## Empieza por aquí
 
-1. Descarga **MorpheFlow-Manager-0.7.10.apk** en [Releases](https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.10). Es una **versión estable firmada de distribución** para Android 8 o posterior. Sigue [instalación y primeros pasos](docs/EMPEZAR.md).
+1. Descarga **MorpheFlow-Manager-0.7.11.apk** en [Releases](https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.11). Es una **versión estable firmada de distribución** para Android 8 o posterior. Sigue [instalación y primeros pasos](docs/EMPEZAR.md).
 2. Si ya tienes una automatización, conserva su repositorio y su firma. No hace falta trasladar ni volver a crear tus apps.
 3. En Morphe, configura una carpeta de copias automáticas. En MorpheFlow, conecta esa misma carpeta desde **Ajustes → Conexiones**.
 4. Prepara una app nueva comprobando su original y firma una sola vez. Decide si quieres seguir sus próximos cambios de Morphe.

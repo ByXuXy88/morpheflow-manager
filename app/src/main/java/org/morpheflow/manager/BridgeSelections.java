@@ -70,7 +70,10 @@ final class BridgeSelections {
     }
     static JSONArray comparable(JSONArray plans) throws Exception {
         JSONArray out=new JSONArray();for(int i=0;i<plans.length();i++){JSONObject source=plans.getJSONObject(i);List<String> names=new ArrayList<>();JSONArray selected=source.getJSONArray("selectedPatches");for(int n=0;n<selected.length();n++)names.add(selected.getString(n));Collections.sort(names);
-            out.put(new JSONObject().put("repository",source.getString("repository").toLowerCase(Locale.ROOT)).put("patches",new JSONArray(names)).put("options",source.optJSONObject("optionOverrides")==null?new JSONObject():source.getJSONObject("optionOverrides")));}return out;
+            JSONObject entry=new JSONObject().put("repository",source.getString("repository").toLowerCase(Locale.ROOT)).put("patches",new JSONArray(names)).put("options",source.optJSONObject("optionOverrides")==null?new JSONObject():source.getJSONObject("optionOverrides"));
+            if(source.has("localBundle"))entry.put("localBundle",PrivatePatchBundle.descriptor(source));
+            out.put(entry);
+        }return out;
     }
     static JSONArray profileSources(JSONObject profile) throws Exception {
         if(profile.has("patchSources"))return profile.getJSONArray("patchSources");
@@ -80,6 +83,8 @@ final class BridgeSelections {
     static JSONObject updatedProfile(JSONObject profile,JSONObject choice) throws Exception {
         if(!profile.optString("package").equals(choice.optString("package")))throw new IllegalArgumentException("La selección pertenece a otra app.");
         JSONObject updated=new JSONObject(profile.toString());JSONArray desired=NewAppPlan.sourcePlans(choice),old=profileSources(profile);LinkedHashSet<String> all=new LinkedHashSet<>();
+        if(PrivatePatchBundle.has(old)||PrivatePatchBundle.has(desired))
+            throw new IllegalArgumentException("Revisa manualmente los parches de la fuente privada en tu repositorio.");
         for(int i=0;i<desired.length();i++){JSONObject source=desired.getJSONObject(i);for(int n=0;n<old.length();n++){JSONObject previous=old.getJSONObject(n);if(source.getString("repository").equalsIgnoreCase(previous.getString("repository"))&&previous.has("additionalCompatibilityPatches"))source.put("additionalCompatibilityPatches",previous.getJSONArray("additionalCompatibilityPatches"));}
             JSONArray selected=source.getJSONArray("selectedPatches");for(int n=0;n<selected.length();n++)all.add(selected.getString(n));}
         updated.put("patchRepository",desired.getJSONObject(0).getString("repository")).put("selectedPatches",new JSONArray(all)).put("selectionSource","Morphe backup; user reviewed");

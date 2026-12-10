@@ -40,7 +40,7 @@ final class NewAppPlan {
         JSONArray patches=source.getJSONArray("patches");
         if(patches.length()<1||patches.length()>500)throw new IllegalArgumentException("No hay una selección de parches válida.");
         java.util.HashSet<String> names=new java.util.HashSet<>();
-        for(int i=0;i<patches.length();i++)if(!(patches.get(i) instanceof String)||patches.getString(i).trim().isEmpty()||!names.add(patches.getString(i)))throw new IllegalArgumentException("La selección de parches contiene nombres vacíos o repetidos.");
+        for(int i=0;i<patches.length();i++)if(!(patches.get(i) instanceof String)||patches.getString(i).trim().isEmpty()||!names.add(patches.getString(i).toLowerCase(Locale.ROOT)))throw new IllegalArgumentException("La selección de parches contiene nombres vacíos o repetidos.");
         JSONObject overrides=new JSONObject(),options=source.optJSONObject("options");
         if(options!=null){java.util.Iterator<String> patchKeys=options.keys();while(patchKeys.hasNext()){
             String patch=patchKeys.next();JSONObject values=options.getJSONObject(patch),decoded=new JSONObject();java.util.Iterator<String> keys=values.keys();
@@ -49,7 +49,9 @@ final class NewAppPlan {
                 decoded.put(key,value);
             }overrides.put(patch,decoded);
         }}
-            result.put(new JSONObject().put("repository",repository).put("name",source.optString("name",repository)).put("selectedPatches",new JSONArray(patches.toString())).put("additionalCompatibilityPatches",new JSONArray()).put("optionOverrides",overrides));
+            JSONObject plan=new JSONObject().put("repository",repository).put("name",source.optString("name",repository)).put("selectedPatches",new JSONArray(patches.toString())).put("additionalCompatibilityPatches",new JSONArray()).put("optionOverrides",overrides);
+            if(source.has("localBundle"))plan.put("localBundle",PrivatePatchBundle.descriptor(source));
+            result.put(plan);
         }return result;
     }
     static String personalCertificate(JSONArray profiles) throws Exception {
@@ -72,7 +74,11 @@ final class NewAppPlan {
         AutomationProfile.filename(id+".json");return id;
     }
     static JSONObject build(JSONObject choice,JSONObject original,JSONObject installed,String certificate) throws Exception {
-        String pkg=choice.getString("package"),id=id(pkg),repo=sourcePlans(choice).getJSONObject(0).getString("repository");
+        return build(choice,original,installed,certificate,"");
+    }
+    static JSONObject build(JSONObject choice,JSONObject original,JSONObject installed,String certificate,String connectedRepo) throws Exception {
+        JSONArray sourcePlans=sourcePlans(choice);
+        String pkg=choice.getString("package"),id=id(pkg),repo=sourcePlans.getJSONObject(0).getString("repository");
         if(!pkg.equals(original.optString("package")))throw new IllegalArgumentException("Ese APK pertenece a otra app. Selecciona el original de la app elegida.");
         if(!certificate.matches("(?i)[0-9a-f]{64}"))throw new IllegalArgumentException("Falta verificar tu firma de instalación de MorpheFlow.");
         String originalCertificate=original.optString("certificateSha256").toLowerCase(Locale.ROOT);
@@ -80,7 +86,7 @@ final class NewAppPlan {
         if(originalCertificate.equalsIgnoreCase(certificate))throw new IllegalArgumentException("El archivo ya tiene tu firma de Morphe. Selecciona un APK original sin parchear.");
         if(installed!=null&&!pkg.equals(installed.optString("package")))throw new IllegalArgumentException("La evidencia instalada no corresponde a esta app.");
         if(installed!=null&&!certificate.equalsIgnoreCase(installed.optString("certificateSha256")))throw new IllegalArgumentException("La instalación actual utiliza otra firma. Primero prepara su instalación con tu firma de Morphe para poder actualizarla sin cambiar de identidad.");
-        JSONArray sourcePlans=sourcePlans(choice),patches=new JSONArray();java.util.LinkedHashSet<String> names=new java.util.LinkedHashSet<>();
+        JSONArray patches=new JSONArray();java.util.LinkedHashSet<String> names=new java.util.LinkedHashSet<>();
         for(int i=0;i<sourcePlans.length();i++){JSONArray selected=sourcePlans.getJSONObject(i).getJSONArray("selectedPatches");for(int n=0;n<selected.length();n++)names.add(selected.getString(n));}
         for(String name:names)patches.put(name);
         JSONObject overrides=sourcePlans.length()==1?sourcePlans.getJSONObject(0).getJSONObject("optionOverrides"):new JSONObject();
@@ -95,19 +101,21 @@ final class NewAppPlan {
         String asset=java.text.Normalizer.normalize(name,java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+","").replaceAll("[^A-Za-z0-9._-]+","-").replaceAll("^-+|-+$","");
         if(asset.isEmpty()||!Character.isLetterOrDigit(asset.charAt(0)))asset="App";if(asset.length()>60)asset=asset.substring(0,60);
         JSONObject profile=new JSONObject().put("name",name).put("package",pkg).put("assetName",asset+"-"+id.substring(id.length()-6)+".apk").put("patchRepository",repo)
-            .put("enabled",true).put("stableOnly",true).put("selectedPatches",new JSONArray(patches.toString())).put("additionalCompatibilityPatches",new JSONArray())
+            .put("enabled",!PrivatePatchBundle.has(sourcePlans)).put("stableOnly",true).put("selectedPatches",new JSONArray(patches.toString())).put("additionalCompatibilityPatches",new JSONArray())
             .put("optionOverrides",overrides).put("expectedOriginalCertificate",originalCertificate).put("expectedPatchedCertificate",certificate.toLowerCase(Locale.ROOT))
             .put("minimumVersion",floor.optString("versionName")).put("minimumVersionCode",floor.getLong("versionCode"))
             .put("minimumTargetSdk",Math.max(26,floor.optInt("targetSdk",26)))
             .put("requiresNativeLibraries",original.optBoolean("hasNativeLibraries",true)||(installed!=null&&installed.optBoolean("hasNativeLibraries",true)))
             .put(installed==null?"originalVersionEvidence":"installedVersionEvidence",new JSONObject(floor.toString())).put("selectionSource","Morphe export; user confirmed");
-        if(sourcePlans.length()>1)profile.put("patchSources",sourcePlans);
+        if(sourcePlans.length()>1||PrivatePatchBundle.has(sourcePlans))profile.put("patchSources",sourcePlans);
+        if(choice.has("presetId"))profile.put("selectionSource","Private repository preset; user confirmed");
+        if(choice.has("originalSource"))profile.put("originalSource",choice.get("originalSource"));
         JSONArray rotation=original.optJSONArray("certificateHistory");
         if(rotation!=null){JSONArray allowed=new JSONArray();for(int i=0;i<rotation.length();i++){String value=rotation.getString(i).toLowerCase(Locale.ROOT);
             if(!value.matches("[0-9a-f]{64}")||value.equalsIgnoreCase(certificate))throw new IllegalArgumentException("El historial de firma del original no es válido.");
             if(!value.equals(originalCertificate))allowed.put(value);
         }if(allowed.length()>0)profile.put("originalRotationCertificates",allowed);}
-        String problem=AutomationProfile.activationProblem(profile,id+".json");if(problem!=null)throw new IllegalArgumentException(problem);
+        String problem=AutomationProfile.activationProblem(profile,id+".json",connectedRepo);if(problem!=null)throw new IllegalArgumentException(problem);
         return new JSONObject().put("file",id+".json").put("profile",profile);
     }
     static String obtainium(String repository,JSONObject profile) throws Exception {

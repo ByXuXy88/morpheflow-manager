@@ -84,7 +84,7 @@ public final class AutomationActivity extends AppCompatActivity {
         busy=true;reload.setEnabled(false);renderRows();status.setTextColor(style.muted);status.setText("Leyendo tus apps de MorpheFlow…");
         final String requestedRepository=repository;
         worker.execute(()->{
-            try{JSONArray loaded=GitHubClient.automationProfiles(requestedRepository,new PrivateAccess(this).read(requestedRepository));AppCatalog.store(this,requestedRepository,loaded);
+            try{String token=new PrivateAccess(this).read(requestedRepository);JSONArray loaded=GitHubClient.automationProfiles(requestedRepository,token);AppCatalog.store(this,requestedRepository,loaded);PrivatePresets.refresh(this,requestedRepository,token);
                 post(()->{String selected=AppCatalog.repository(this);if(!requestedRepository.equals(selected)){profiles=new JSONArray();repository=selected;busy=false;load();return;}profiles=loaded;loadedRepository=requestedRepository;recordSummary(requestedRepository,true,loaded);busy=false;reload.setEnabled(true);new ConnectionState(this).record(repository,true);status.setTextColor(successColor());status.setText("✓ Configuración consultada en GitHub"+(focusPackage.isEmpty()?" · "+loaded.length()+" apps":"")+"\n"+java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT,java.text.DateFormat.SHORT).format(new java.util.Date()));renderRows();});
             }catch(Exception e){post(()->{profiles=new JSONArray();loadedRepository="";busy=false;reload.setEnabled(true);recordSummary(requestedRepository,false,new JSONArray());new ConnectionState(this).record(requestedRepository,false);status.setTextColor(errorColor());status.setText("✕ "+safeMessage(e));renderRows();});}
         });
@@ -101,11 +101,11 @@ public final class AutomationActivity extends AppCompatActivity {
         for(int i=0;i<profiles.length();i++){
             JSONObject entry=profiles.optJSONObject(i),profile=entry.optJSONObject("profile");if(profile==null)continue;
             if(!focusPackage.isEmpty()&&!focusPackage.equals(profile.optString("package")))continue;
-            known.add(profile.optString("package"));boolean enabled=AutomationProfile.enabled(profile);String problem=AutomationProfile.activationProblem(profile,entry.optString("file"));
+            known.add(profile.optString("package"));boolean enabled=AutomationProfile.enabled(profile);String problem=AutomationProfile.activationProblem(profile,entry.optString("file"),repository);
             MaterialCardView card=new MaterialCardView(this);card.setCardBackgroundColor(style.card);card.setStrokeColor(style.outline);card.setStrokeWidth(dp(1));card.setRadius(dp(22));card.setCardElevation(0);card.setContentPadding(dp(18),dp(16),dp(18),dp(16));
             LinearLayout body=column();MaterialSwitch toggle=new MaterialSwitch(this);toggle.setText(profile.optString("name",profile.optString("package")));toggle.setTextColor(style.ink);toggle.setTextSize(17);toggle.setChecked(enabled);toggle.setEnabled(!busy && (enabled || problem==null));body.addView(toggle);
             TextView state=label(problem!=null?"○ Pendiente de preparar":enabled?"✓ Automatizada en MorpheFlow":"○ Automatización desactivada",14,true);state.setTextColor(problem==null&&enabled?successColor():style.muted);body.addView(state,spacing(0,6,0,6));
-            JSONArray patches=profile.optJSONArray("selectedPatches");body.addView(label((profile.has("patchSources")?profile.optJSONArray("patchSources").length()+" fuentes":profile.optString("patchRepository"))+" · "+(patches==null?0:patches.length())+(patches!=null&&patches.length()==1?" parche guardado":" parches guardados"),14,false));
+            JSONArray patches=profile.optJSONArray("selectedPatches");int sourceCount=profile.has("patchSources")?profile.optJSONArray("patchSources").length():0;body.addView(label((profile.has("patchSources")?sourceCount+(sourceCount==1?" fuente":" fuentes"):profile.optString("patchRepository"))+" · "+(patches==null?0:patches.length())+(patches!=null&&patches.length()==1?" parche guardado":" parches guardados"),14,false));
             if(problem!=null)body.addView(label(problem,14,false),spacing(0,6,0,0));
             InstalledAppState installation=InstalledAppState.inspect(this,profile);
             TextView installed=label(installation.label,14,false);installed.setTextColor(installation.state==1?successColor():installation.state==-1?errorColor():style.muted);body.addView(installed,spacing(0,10,0,0));
@@ -114,7 +114,11 @@ public final class AutomationActivity extends AppCompatActivity {
             if(!focusPackage.isEmpty()){
                 detailButton(body,"Estado real de los parches",()->startActivity(new Intent(this,PatchStateActivity.class).putExtra("file",entry.optString("file"))));
                 detailButton(body,"Comprobar en Obtainium",()->{try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("obtainium://refresh?id="+android.net.Uri.encode(profile.optString("package")))).setPackage("dev.imranr.obtainium").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));}catch(Exception e){TroubleshootingActivity.open(this,"install");}});
-                JSONObject incoming=MorpheFollow.choice(this,focusPackage);if(incoming!=null){
+                JSONObject incoming=MorpheFollow.choice(this,focusPackage);if(PrivatePatchBundle.has(profile.optJSONArray("patchSources"))){
+                    String notice=AutomationProfile.privatePublicationNotice(profile);
+                    if(!notice.isEmpty())body.addView(label(notice,14,false),spacing(0,12,0,0));
+                    body.addView(label("Revisa manualmente los cambios de esta fuente privada en tu repositorio.",14,false),spacing(0,12,0,0));
+                }else if(incoming!=null){
                     MaterialSwitch follow=new MaterialSwitch(this);follow.setText("Seguir mis cambios en Morphe");follow.setTextColor(style.ink);follow.setTextSize(15);follow.setChecked(MorpheFollow.enabled(this,focusPackage));follow.setEnabled(!busy);body.addView(follow,spacing(0,16,0,0));body.addView(label(MorpheFollow.label(this,focusPackage),14,false),spacing(0,6,0,8));follow.setOnCheckedChangeListener((b,wanted)->{renderRows();confirmFollow(entry,incoming,wanted);});
                     try{if(!BridgeSelections.matches(profile,incoming))detailButton(body,"Revisar selección distinta de Morphe",()->{reloadAfterPreparation=true;startActivity(new Intent(this,MorpheBridgeActivity.class).putExtra("package",focusPackage));});}catch(Exception ignored){}
                 }else body.addView(label("Conecta la carpeta de Morphe para seguir también los cambios que hagas en sus selecciones.",14,false),spacing(0,12,0,0));
@@ -123,16 +127,23 @@ public final class AutomationActivity extends AppCompatActivity {
             card.addView(body);rows.addView(card,spacing(0,0,0,8));
         }
         try{
-            JSONArray pending=AutomationProfile.mergeChoices(new JSONArray(getSharedPreferences("manager_state",0).getString("morphe_automation_choices","[]")),MorpheBridge.choices(this));
+            JSONArray pending=PrivatePresets.choices(this);
             java.util.Set<String> ignored=MorpheBridge.prefs(this).getStringSet("ignored",java.util.Collections.emptySet());
-            for(int i=0;i<pending.length();i++){JSONObject app=pending.getJSONObject(i);if(known.contains(app.getString("package"))||ignored.contains(app.getString("package"))||!focusPackage.isEmpty()&&!focusPackage.equals(app.getString("package")))continue;
-                if(!focusPackage.isEmpty()){rows.addView(label("Detectada en Morphe. Comprueba el original y la firma una sola vez para automatizar esta app.",16,false),spacing(0,12,0,12));detailButton(rows,"Preparar automatización",()->prepare(app));continue;}
-                TextView row=label("○ "+app.optString("name",app.getString("package"))+"\nPendiente de preparar en MorpheFlow · selección de Morphe conservada",16,false);row.setPadding(dp(18),dp(16),dp(18),dp(16));row.setBackground(style.shape(style.card,22,true));row.setClickable(true);row.setFocusable(true);row.setOnClickListener(v->showPending(app));rows.addView(row,spacing(0,0,0,8));}
+            for(int i=0;i<pending.length();i++){JSONObject app=pending.getJSONObject(i);String pkg=app.getString("package");boolean preset=app.has("presetId");if(known.contains(pkg)||ignored.contains(pkg)&&!preset||!focusPackage.isEmpty()&&!focusPackage.equals(pkg))continue;
+                if(!focusPackage.isEmpty()){rows.addView(label(preset?"Selección privada preparada. Comprueba el APK original y tu firma personal.":"Detectada en Morphe. Comprueba el original y la firma una sola vez para automatizar esta app.",16,false),spacing(0,12,0,12));detailButton(rows,"Preparar automatización",()->prepare(app));continue;}
+                TextView row=label("○ "+app.optString("name",pkg)+"\nPendiente de preparar en MorpheFlow · "+(preset?"selección privada":"selección de Morphe conservada"),16,false);row.setPadding(dp(18),dp(16),dp(18),dp(16));row.setBackground(style.shape(style.card,22,true));row.setClickable(true);row.setFocusable(true);row.setOnClickListener(v->showPending(app));rows.addView(row,spacing(0,0,0,8));}
         }catch(Exception ignored){}
         if(!focusPackage.isEmpty()&&rows.getChildCount()==0&&!busy){rows.addView(label("No hay una selección compatible disponible para esta app. Revisa la copia o la fuente de Morphe.",16,false));detailButton(rows,"Conectar Morphe",()->startActivity(new Intent(this,MorpheBridgeActivity.class).putExtra("package",focusPackage)));detailButton(rows,"Ver solución",()->TroubleshootingActivity.open(this,"folder"));}
     }
     private void detailButton(LinearLayout target,String text,Runnable run){MaterialButton b=new MaterialButton(this);b.setText(text);b.setAllCaps(false);b.setMinHeight(dp(48));b.setGravity(Gravity.CENTER);b.setEnabled(!busy);b.setOnClickListener(v->{if(!busy)run.run();});target.addView(b,spacing(0,8,0,0));}
-    private void prepare(JSONObject app){try{android.content.SharedPreferences p=getSharedPreferences("manager_state",0);JSONArray merged=AutomationProfile.mergeChoices(new JSONArray(p.getString("morphe_automation_choices","[]")),new JSONArray().put(app));p.edit().putString("morphe_automation_choices",merged.toString()).commit();reloadAfterPreparation=true;startActivity(new Intent(this,PrepareAppActivity.class).putExtra("package",app.optString("package")));}catch(Exception e){TroubleshootingActivity.open(this,"folder");}}
+    private void prepare(JSONObject app){
+        if(app.has("presetId")){
+            reloadAfterPreparation=true;
+            startActivity(new Intent(this,PrepareAppActivity.class).putExtra("package",app.optString("package"))
+                .putExtra("presetId",app.optString("presetId")).putExtra("repository",repository));
+            return;
+        }
+        try{android.content.SharedPreferences p=getSharedPreferences("manager_state",0);JSONArray merged=AutomationProfile.mergeChoices(new JSONArray(p.getString("morphe_automation_choices","[]")),new JSONArray().put(app));p.edit().putString("morphe_automation_choices",merged.toString()).commit();reloadAfterPreparation=true;startActivity(new Intent(this,PrepareAppActivity.class).putExtra("package",app.optString("package")));}catch(Exception e){TroubleshootingActivity.open(this,"folder");}}
     private void confirmFollow(JSONObject entry,JSONObject incoming,boolean enable){if(busy)return;new MaterialAlertDialogBuilder(this).setTitle(enable?"Seguir mis cambios de Morphe":"Dejar de seguir selecciones")
         .setMessage(enable?"A partir de la próxima copia con cambios, MorpheFlow guardará automáticamente los parches y opciones que elijas en Morphe para esta app. No sobrescribe ahora la selección de la nube. Conserva la firma y las pausas; cambiar de fuente o modificar también la selección en GitHub exige revisión. La compilación sigue el horario de tu repositorio.":"Las próximas selecciones dejarán de copiarse automáticamente. La automatización de versiones sigue como esté configurada arriba; un guardado que ya haya comenzado puede terminar.")
         .setNegativeButton("Cancelar",null).setPositiveButton(enable?"Activar seguimiento":"Desactivar seguimiento",(d,w)->{try{if(enable)MorpheFollow.enable(this,repository,entry,incoming);else MorpheFollow.disable(this,incoming.optString("package"));renderRows();}catch(Exception e){new MaterialAlertDialogBuilder(this).setMessage(e.getMessage()).setPositiveButton("Aceptar",null).show();}}).show();}
@@ -171,7 +182,7 @@ public final class AutomationActivity extends AppCompatActivity {
     private void showDetails(JSONObject profile){
         StringBuilder value=new StringBuilder();
         JSONArray sources=profile.optJSONArray("patchSources");
-        if(sources!=null){for(int i=0;i<sources.length();i++){JSONObject source=sources.optJSONObject(i);if(source!=null)value.append(source.optString("repository")).append("\n").append(source.optJSONArray("selectedPatches")).append("\nOpciones: ").append(source.optJSONObject("optionOverrides")).append("\n\n");}}
+        if(sources!=null){for(int i=0;i<sources.length();i++){JSONObject source=sources.optJSONObject(i);if(source!=null)value.append(source.optString("name",source.optString("repository"))).append("\n").append(source.optJSONArray("selectedPatches")).append("\nOpciones: ").append(source.optJSONObject("optionOverrides")).append("\n\n");}}
         else value.append("Fuente: ").append(profile.optString("patchRepository")).append("\n\nParches elegidos:");
         JSONArray patches=profile.optJSONArray("selectedPatches");if(patches!=null)for(int i=0;i<patches.length();i++)value.append("\n• ").append(patches.optString(i));
         JSONArray compatibility=profile.optJSONArray("additionalCompatibilityPatches");if(compatibility!=null&&compatibility.length()>0){value.append("\n\nCompatibilidad configurada:");for(int i=0;i<compatibility.length();i++)value.append("\n• ").append(compatibility.optString(i));}
@@ -182,15 +193,18 @@ public final class AutomationActivity extends AppCompatActivity {
     }
     private void confirm(JSONObject entry,boolean enable){
         JSONObject profile=entry.optJSONObject("profile");
+        String notice=AutomationProfile.privatePublicationNotice(profile);
+        String enableMessage=notice.isEmpty()?"MorpheFlow incluirá esta app en sus próximas comprobaciones de parches y originales compatibles. Se conserva tu selección, opciones y firma. Este cambio se guarda en tu repositorio privado."
+            :"Se guardará la activación del perfil en tu repositorio privado. "+notice+" El motor bloquea la publicación hasta que conste la verificación.";
         new MaterialAlertDialogBuilder(this).setTitle((enable?"Automatizar ":"Desactivar automatización de ")+profile.optString("name"))
-            .setMessage(enable?"MorpheFlow incluirá esta app en sus próximas comprobaciones de parches y originales compatibles. Se conserva tu selección, opciones y firma. Este cambio se guarda en tu repositorio privado.":"MorpheFlow dejará de incluir esta app en sus próximas comprobaciones. Se mantienen la instalación, los datos y los parches guardados. Obtainium puede seguir recibiendo publicaciones que ya existan; no se cancelan trabajos iniciados.")
+            .setMessage(enable?enableMessage:"MorpheFlow dejará de incluir esta app en sus próximas comprobaciones. Se mantienen la instalación, los datos y los parches guardados. Obtainium puede seguir recibiendo publicaciones que ya existan; no se cancelan trabajos iniciados.")
             .setNegativeButton("Cancelar",null).setPositiveButton(enable?"Activar":"Desactivar",(d,w)->save(entry,enable)).show();
     }
     private void save(JSONObject entry,boolean enable){
         if(busy||!repository.equals(loadedRepository))return;busy=true;reload.setEnabled(false);renderRows();status.setTextColor(style.muted);status.setText("Guardando tu elección en GitHub…");
         worker.execute(()->{
             try{GitHubClient.setAutomation(repository,entry.getString("file"),entry.getString("sha"),enable,new PrivateAccess(this).read(repository));
-                post(()->{busy=false;new MaterialAlertDialogBuilder(this).setTitle("Elección guardada").setMessage("La nube usará esta elección en la próxima comprobación programada.").setPositiveButton("Aceptar",null).show();load();});
+                post(()->{busy=false;new MaterialAlertDialogBuilder(this).setTitle("Elección guardada").setMessage(enable&&!AutomationProfile.privatePublicationNotice(entry.optJSONObject("profile")).isEmpty()?AutomationProfile.privatePublicationNotice(entry.optJSONObject("profile")):"La nube usará esta elección en la próxima comprobación programada.").setPositiveButton("Aceptar",null).show();load();});
             }catch(Exception e){post(()->{busy=false;reload.setEnabled(true);new MaterialAlertDialogBuilder(this).setTitle("No se ha confirmado el cambio").setMessage(safeMessage(e)+" Se volverá a leer el estado real antes de intentar otro cambio.").setPositiveButton("Ver solución",(d,w)->TroubleshootingActivity.open(this,TroubleshootingActivity.topic(e))).setNeutralButton("Actualizar estado",(d,w)->load()).show();load();});}
         });
     }

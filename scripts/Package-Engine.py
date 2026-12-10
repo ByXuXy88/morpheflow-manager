@@ -3,9 +3,9 @@ from pathlib import Path
 import hashlib,json,re,sys,zipfile
 engine=Path(sys.argv[1]).resolve()
 project=Path(__file__).resolve().parents[1]
-names=['scripts/'+name for name in ['build.mjs','profiles.mjs','policy.mjs','source-policy.mjs','recovery.mjs','list-profiles.mjs','client-link.mjs','generate-clients.mjs','download_original.py','original_identity.py','latest_original.py','native_libraries.py']]
+names=['scripts/'+name for name in ['build.mjs','profiles.mjs','policy.mjs','source-policy.mjs','recovery.mjs','list-profiles.mjs','client-link.mjs','generate-clients.mjs','download_original.py','original_identity.py','latest_original.py','native_libraries.py','check-profile.mjs','incident-policy.mjs','local-candidate-policy.mjs','finalize-local.mjs','mozilla_original.py']]
 names+=['vendor/morpheflow/'+name for name in ['LICENSE','downloader.py','apkpure_fetcher.py']]
-names+=['test/'+name for name in ['policy.test.mjs','sources.test.mjs','dedup.test.mjs','test_native_libraries.py','test_latest_original.py','test_original_identity.py','test_download_retry.py']]
+names+=['test/'+name for name in ['policy.test.mjs','sources.test.mjs','dedup.test.mjs','test_native_libraries.py','test_latest_original.py','test_original_identity.py','test_download_retry.py','incidents.test.mjs','local-candidate.test.mjs','test_mozilla_original.py','test_original_provider_boundary.py']]
 names+=['requirements.txt','package.json','.morpheflow/engine.json']
 files={name:(engine/name).read_bytes() for name in names}
 workflow=(engine/'.github/workflows/reddit.yml').read_text(encoding='utf-8').replace('default: reddit','default: enabled').replace("    if: github.event_name == 'workflow_dispatch' || vars.AUTOMATION_ENABLED == 'true'\n",'')

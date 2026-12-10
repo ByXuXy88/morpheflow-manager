@@ -7,7 +7,7 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** Small, repository-bound home cache. Options and credentials never enter this cache. */
+/** Repository-bound app summaries and a separate snapshot of private proposals. */
 final class AppCatalog {
     static final String PREFS="app_catalog";
     private static final ExecutorService worker=Executors.newSingleThreadExecutor();
@@ -38,15 +38,17 @@ final class AppCatalog {
     static void refresh(Context context,boolean force){Context c=context.getApplicationContext();String repo=repository(c);if(GitHubClient.repository(repo)==null)return;
         if(!force&&repo.equals(prefs(c).getString("repository",""))&&System.currentTimeMillis()-prefs(c).getLong("attempt",0)<60000)return;
         if(!queued.compareAndSet(false,true)){if(force)again.set(true);return;}
-        worker.execute(()->{try{JSONArray entries=GitHubClient.automationProfiles(repo,new PrivateAccess(c).read(repo));store(c,repo,entries);new ConnectionState(c).record(repo,true);}catch(Exception e){if(repo.equals(repository(c))){prefs(c).edit().putBoolean("success",false).putString("failed_repository",repo).putString("problem_topic",TroubleshootingActivity.topic(e)).putLong("attempt",System.currentTimeMillis()).commit();new ConnectionState(c).record(repo,false);}}finally{queued.set(false);if(again.getAndSet(false))refresh(c,true);}});
+        worker.execute(()->{try{String token=new PrivateAccess(c).read(repo);JSONArray entries=GitHubClient.automationProfiles(repo,token);store(c,repo,entries);PrivatePresets.refresh(c,repo,token);new ConnectionState(c).record(repo,true);}catch(Exception e){if(repo.equals(repository(c))){prefs(c).edit().putBoolean("success",false).putString("failed_repository",repo).putString("problem_topic",TroubleshootingActivity.topic(e)).putLong("attempt",System.currentTimeMillis()).commit();new ConnectionState(c).record(repo,false);}}finally{queued.set(false);if(again.getAndSet(false))refresh(c,true);}});
     }
     static List<JSONObject> items(Context c)throws Exception{
         Map<String,JSONObject> out=new LinkedHashMap<>();JSONArray known=known(c);
         for(int i=0;i<known.length();i++){JSONObject p=known.getJSONObject(i),row=new JSONObject(p.toString());row.put("kind",p.getBoolean("enabled")?"active":"paused");out.put(p.getString("package"),row);}
         Set<String> ignored=MorpheBridge.prefs(c).getStringSet("ignored",Collections.emptySet());
-        JSONArray[] choices={MorpheBridge.choices(c),new JSONArray(c.getSharedPreferences("manager_state",0).getString("morphe_automation_choices","[]"))};
-        for(JSONArray group:choices)for(int i=0;i<group.length();i++){JSONObject choice=group.getJSONObject(i);String pkg=choice.getString("package");if(ignored.contains(pkg))continue;
-            if(!out.containsKey(pkg))out.put(pkg,new JSONObject().put("package",pkg).put("name",choice.optString("name",pkg)).put("kind",hasSnapshot(c)?"new":"checking"));
+        JSONArray choices=PrivatePresets.choices(c);
+        for(int i=0;i<choices.length();i++){
+            JSONObject choice=choices.getJSONObject(i);String pkg=choice.getString("package");boolean preset=choice.has("presetId");
+            if(ignored.contains(pkg)&&!preset)continue;
+            if(!out.containsKey(pkg))out.put(pkg,new JSONObject().put("package",pkg).put("name",choice.optString("name",pkg)).put("kind",hasSnapshot(c)?"new":"checking").put("privatePreset",preset));
         }
         JSONArray issues=MorpheBridge.issues(c);for(int i=0;i<issues.length();i++){String pkg=issues.getJSONObject(i).getString("package");if(!ignored.contains(pkg)&&!out.containsKey(pkg))out.put(pkg,new JSONObject().put("package",pkg).put("name",pkg).put("kind","issue"));}
         return new ArrayList<>(out.values());

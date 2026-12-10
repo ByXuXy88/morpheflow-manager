@@ -31,6 +31,21 @@ final class GitHubClient {
     static String read(String repo, String suffix, String token) throws Exception { return request(repo,suffix,token,null); }
     private static String request(String repo,String suffix,String token,JSONObject body) throws Exception {return api(repo,suffix,token,body==null?"GET":"PUT",body);}
     static String api(String repo,String suffix,String token,String method,JSONObject body) throws Exception {
+        return new String(exchange(repo,suffix,token,method,body,"application/vnd.github+json",2097152),StandardCharsets.UTF_8);
+    }
+
+    static boolean isPrivate(String repo,String token)throws Exception {
+        if(token==null||token.isEmpty())return false;
+        JSONObject info=new JSONObject(read(repo,"",token));
+        return Boolean.TRUE.equals(info.opt("private"))&&repo.equalsIgnoreCase(info.optString("full_name"));
+    }
+
+    static byte[] rawContent(String repo,String path,String token,int max)throws Exception {
+        if(token==null||token.isEmpty()||!path.matches("\\.morpheflow/[A-Za-z0-9._/-]+"))throw new IllegalArgumentException("La ruta privada no es válida.");
+        return exchange(repo,"/contents/"+path,token,"GET",null,"application/vnd.github.raw+json",max);
+    }
+
+    private static byte[] exchange(String repo,String suffix,String token,String method,JSONObject body,String accept,int max)throws Exception {
         if(!java.util.Arrays.asList("GET","POST","PUT","PATCH").contains(method))throw new IllegalArgumentException();
         if (repository(repo) == null || !repo.equals(repository(repo))) throw new IllegalArgumentException();
         if ((!suffix.isEmpty() && !suffix.startsWith("/")) || suffix.contains("..") || suffix.contains("#")) throw new IllegalArgumentException();
@@ -42,7 +57,7 @@ final class GitHubClient {
         connection.setRequestProperty("Cache-Control","no-cache");
         connection.setConnectTimeout(12000);
         connection.setReadTimeout(15000);
-        connection.setRequestProperty("Accept", "application/vnd.github+json");
+        connection.setRequestProperty("Accept",accept);
         connection.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
         connection.setRequestProperty("User-Agent", "MorpheFlow-Manager-Android");
         if (token != null && !token.isEmpty()) connection.setRequestProperty("Authorization", "Bearer " + token);
@@ -56,15 +71,18 @@ final class GitHubClient {
             if(body!=null && (code==401||code==403||code==429))throw new GitHubFailure(code,writeMessage(code,"0".equals(connection.getHeaderField("X-RateLimit-Remaining"))||connection.getHeaderField("Retry-After")!=null,suffix));
             if(body!=null && (code==409 || code==422))throw new GitHubFailure(code,"El perfil cambió. Recarga la lista antes de volver a elegir.");
             if (code != 200 && !(body!=null && (code==201||code==204))) throw new GitHubFailure(code,message(code));
-            if(code==204)return "{}";
+            if(code==204)return "{}".getBytes(StandardCharsets.UTF_8);
+            if(connection.getContentLengthLong()>max)throw new GitHubFailure("La respuesta supera el tamaño permitido.");
+            long deadline=System.nanoTime()+30000000000L;
             try (InputStream input = connection.getInputStream(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
                 byte[] buffer = new byte[8192];
                 int count;
                 while ((count = input.read(buffer)) != -1) {
-                    if (output.size() + count > 2097152) throw new GitHubFailure("La respuesta supera el límite de 2 MB.");
+                    if(output.size()+count>max||System.nanoTime()>deadline||Thread.currentThread().isInterrupted())
+                        throw new GitHubFailure("La respuesta supera los límites de consulta.");
                     output.write(buffer, 0, count);
                 }
-                return output.toString(StandardCharsets.UTF_8.name());
+                return output.toByteArray();
             }
         } finally { connection.disconnect(); }
     }
@@ -134,7 +152,9 @@ final class GitHubClient {
         JSONObject current=profileFile(repo,filename,token);
         if(!expectedSha.equals(current.getString("sha")))throw new GitHubFailure("El perfil cambió. Recarga la lista; no se ha modificado nada.");
         if(AutomationProfile.enabled(current.getJSONObject("profile"))==enable)return;
-        JSONObject changed=AutomationProfile.changed(current.getJSONObject("profile"),enable,filename);
+        JSONObject changed=AutomationProfile.changed(current.getJSONObject("profile"),enable,filename,repo);
+        if(enable&&(PrivatePatchBundle.has(changed.optJSONArray("patchSources"))||AutomationProfile.usesMozillaArchive(changed)))
+            verifyProfileSources(repo,changed,token);
         JSONObject body=new JSONObject().put("message",(enable?"Enable":"Pause")+" automation for "+changed.optString("package"))
             .put("sha",expectedSha).put("content",android.util.Base64.encodeToString((changed.toString(2)+"\n").getBytes(StandardCharsets.UTF_8),android.util.Base64.NO_WRAP));
         request(repo,"/contents/profiles/"+filename,token,body);
@@ -142,14 +162,16 @@ final class GitHubClient {
     static void createAutomation(String repo,JSONObject plan,String token) throws Exception {
         String filename=plan.getString("file");AutomationProfile.filename(filename);JSONObject profile=plan.getJSONObject("profile");
         if(!filename.equals(NewAppPlan.id(profile.getString("package"))+".json"))throw new IllegalArgumentException("El perfil no corresponde a esta app.");
-        String problem=AutomationProfile.activationProblem(profile,filename);if(problem!=null)throw new IllegalArgumentException(problem);
+        String problem=AutomationProfile.activationProblem(profile,filename,repo);if(problem!=null)throw new IllegalArgumentException(problem);
+        if(PrivatePatchBundle.has(profile.optJSONArray("patchSources"))&&AutomationProfile.enabled(profile))
+            throw new IllegalArgumentException("La primera preparación con una fuente privada debe guardarse en pausa.");
         String contents=profile.toString(2)+"\n";if(contents.getBytes(StandardCharsets.UTF_8).length>524288)throw new IllegalArgumentException("El perfil supera el tamaño permitido.");
         if(token==null||token.isEmpty())throw new GitHubFailure("Conecta GitHub antes de dar de alta una app.");
         if(!new JSONObject(read(repo,"",token)).optBoolean("private",false))throw new GitHubFailure("La automatización debe permanecer en un repositorio privado.");
         JSONObject runner=new JSONObject(read(repo,"/contents/scripts/list-profiles.mjs",token));
         String code=new String(android.util.Base64.decode(runner.getString("content"),android.util.Base64.DEFAULT),StandardCharsets.UTF_8);
         if(!code.contains("profile.enabled!==false")||!code.contains("assertBuildReady"))throw new GitHubFailure("Este repositorio todavía no utiliza perfiles compatibles.");
-        if(profile.has("patchSources")){JSONObject engine=contentObject(repo,".morpheflow/engine.json",token);if(!engine.optBoolean("multiplePatchSources"))throw new GitHubFailure("Actualiza el motor de tu repositorio antes de combinar fuentes. No se ha guardado el perfil.");}
+        verifyProfileSources(repo,profile,token);
         JSONArray current=automationProfiles(repo,token);
         if(!profile.getString("expectedPatchedCertificate").equalsIgnoreCase(personalCertificate(repo,current,token)))throw new GitHubFailure("La firma del perfil no coincide con la firma verificada del repositorio. No se ha guardado nada.");
         for(int i=0;i<current.length();i++)if(profile.getString("package").equals(current.getJSONObject(i).getJSONObject("profile").optString("package")))throw new GitHubFailure("Esta app ya tiene un perfil. Vuelve a la ficha de esta app para consultar su estado.");
@@ -158,6 +180,40 @@ final class GitHubClient {
             .put("content",android.util.Base64.encodeToString(contents.getBytes(StandardCharsets.UTF_8),android.util.Base64.NO_WRAP));
         request(repo,"/contents/profiles/"+filename,token,body);
     }
+    private static void verifyProfileSources(String repo,JSONObject profile,String token)throws Exception {
+        JSONArray sources=BridgeSelections.profileSources(profile);
+        checkSourceEngine(repo,sources,AutomationProfile.usesMozillaArchive(profile),token);
+        for(int i=0;i<sources.length();i++){
+            JSONObject source=sources.getJSONObject(i);
+            if(source.has("localBundle"))PrivatePatchBundle.verify(repo,token,source);
+        }
+    }
+
+    static void checkSourceEngine(String repo,JSONArray sources,boolean mozilla,String token)throws Exception {
+        boolean local=PrivatePatchBundle.has(sources),multiple=sources.length()>1;
+        if(!local&&!mozilla&&!multiple)return;
+        JSONObject engine;
+        try{engine=contentObject(repo,".morpheflow/engine.json",token);}
+        catch(GitHubFailure unavailable){
+            if(unavailable.code==404&&(local||mozilla))throw new GitHubFailure("Actualiza el motor de tu repositorio. Falta su configuración de compatibilidad.");
+            throw unavailable;
+        }
+        String problem=sourceEngineProblem(engine,local,mozilla,multiple);
+        if(problem!=null)throw new GitHubFailure(problem);
+    }
+
+    static String sourceEngineProblem(JSONObject engine,boolean local,boolean mozilla,boolean multiple){
+        if(local&&!Boolean.TRUE.equals(engine.opt("localPatchBundles")))
+            return "Actualiza el motor de tu repositorio para preparar fuentes privadas.";
+        if(local&&!Boolean.TRUE.equals(engine.opt("isolatedLocalSigning")))
+            return "Actualiza el motor de tu repositorio para firmar de forma aislada las compilaciones de fuentes privadas.";
+        if(mozilla&&!Boolean.TRUE.equals(engine.opt("mozillaArchiveOriginal")))
+            return "Actualiza el motor de tu repositorio para usar los APK originales del archivo de Mozilla.";
+        if(multiple&&!engine.optBoolean("multiplePatchSources"))
+            return "Actualiza el motor de tu repositorio antes de combinar fuentes.";
+        return null;
+    }
+
     static String writeMessage(int code,boolean limited,String suffix){
         if(code==401)return "GitHub rechazó el acceso: el token puede haber caducado o no ser válido. Revisa su fecha y, si creaste uno nuevo, guárdalo también en la app.";
         if(code==429||limited)return "GitHub aplica un límite temporal. Espera antes de repetir; ampliar permisos no soluciona este límite.";
@@ -176,7 +232,7 @@ final class GitHubClient {
         JSONObject updated=BridgeSelections.updatedProfile(current.getJSONObject("profile"),choice);
         if(follow)updated.put("selectionSource","Morphe backup; automatic follow authorized by user");
         if(updated.has("patchSources")&&!contentObject(repo,".morpheflow/engine.json",token).optBoolean("multiplePatchSources"))throw new GitHubFailure("Actualiza el motor antes de combinar fuentes.");
-        String problem=AutomationProfile.activationProblem(updated,filename);if(problem!=null)throw new IllegalArgumentException(problem);
+        String problem=AutomationProfile.activationProblem(updated,filename,repo);if(problem!=null)throw new IllegalArgumentException(problem);
         String text=updated.toString(2)+"\n";if(text.getBytes(StandardCharsets.UTF_8).length>524288)throw new IllegalArgumentException("El perfil supera el tamaño permitido.");
         request(repo,"/contents/profiles/"+filename,token,new JSONObject().put("message",(follow?"Follow":"Review")+" Morphe selection for "+updated.getString("package")).put("sha",expectedSha).put("content",android.util.Base64.encodeToString(text.getBytes(StandardCharsets.UTF_8),android.util.Base64.NO_WRAP)));
     }

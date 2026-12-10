@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 final class AutomationProfile {
+    static final String MOZILLA_ARCHIVE="mozilla-archive";
+    static final String MOZILLA_FIREFOX_CERTIFICATE="a78b62a5165b4494b2fead9e76a280d22d937fee6251aece599446b2ea319b04";
     static void filename(String name) {
         if(name==null || !name.matches("[a-z][a-z0-9-]*\\.json"))throw new IllegalArgumentException("Nombre de perfil no válido.");
     }
@@ -17,15 +19,29 @@ final class AutomationProfile {
         return (String)value;
     }
     private static boolean packageId(String pkg){return pkg.matches("[A-Za-z0-9_]+(?:\\.[A-Za-z0-9_]+)+");}
+    static boolean usesMozillaArchive(JSONObject profile){return MOZILLA_ARCHIVE.equals(profile.opt("originalSource"));}
+    static boolean validOriginalSource(JSONObject profile) {
+        return !profile.has("originalSource")||(usesMozillaArchive(profile)
+            &&"org.mozilla.firefox".equals(profile.opt("package")));
+    }
+    static String privatePublicationNotice(JSONObject profile){
+        if("org.mozilla.firefox".equals(profile.optString("package"))&&PrivatePatchBundle.has(profile.optJSONArray("patchSources")))
+            return "La primera publicación requiere verificar esta combinación de Firefox y Windscribe.";
+        return "";
+    }
     static boolean enabled(JSONObject profile) {return !Boolean.FALSE.equals(profile.opt("enabled"));}
     static String activationProblem(JSONObject profile) {return activationProblem(profile,"");}
-    static String activationProblem(JSONObject profile,String filename) {
+    static String activationProblem(JSONObject profile,String filename) {return activationProblem(profile,filename,"");}
+    static String activationProblem(JSONObject profile,String filename,String connectedRepo) {
+        if(!validOriginalSource(profile))return "El proveedor del APK original no es válido para esta app.";
         if(Boolean.FALSE.equals(profile.opt("selectionVerified")))return "La selección de parches todavía no está verificada.";
         JSONArray patches=profile.optJSONArray("selectedPatches");
         if(patches==null || patches.length()==0)return "Falta la selección de parches.";
         if(!packageId(profile.optString("package")))return "Falta identificar la app.";
         try{installedPackage(profile);}catch(IllegalArgumentException e){return e.getMessage();}
         if(!profile.optString("patchRepository").matches("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+"))return "Falta identificar la fuente de parches.";
+        if(usesMozillaArchive(profile)&&!MOZILLA_FIREFOX_CERTIFICATE.equalsIgnoreCase(profile.optString("expectedOriginalCertificate")))
+            return "El APK original debe estar firmado por Mozilla. Si su firma cambió, revisa el origen antes de continuar.";
         for(String key:new String[]{"expectedOriginalCertificate","expectedPatchedCertificate"})
             if(!profile.optString(key).matches("(?i)[0-9a-f]{64}"))return "Falta verificar la firma del original o la firma personal.";
         Object code=profile.opt("minimumVersionCode");
@@ -42,6 +58,10 @@ final class AutomationProfile {
                 JSONArray selected=source.getJSONArray("selectedPatches");if(selected.length()==0)return "Una fuente no tiene parches seleccionados.";java.util.HashSet<String> local=new java.util.HashSet<>();
                 for(int n=0;n<selected.length();n++){String patch=selected.getString(n);if(patch.trim().isEmpty()||!local.add(patch.toLowerCase(java.util.Locale.ROOT)))return "Una fuente contiene parches vacíos o repetidos.";all.add(patch);}
                 source.getJSONObject("optionOverrides");
+                if(source.has("localBundle")){
+                    try{PrivatePatchBundle.bind(connectedRepo,source);}
+                    catch(IllegalArgumentException invalid){return invalid.getMessage();}
+                }
             }for(int i=0;i<patches.length();i++)summary.add(patches.getString(i));
             if(!all.equals(summary)||!profile.getString("patchRepository").equals(sources.getJSONObject(0).getString("repository")))return "La selección resumida no coincide con sus fuentes.";
         }catch(Exception e){return "La combinación de fuentes no es válida.";}}
@@ -51,7 +71,11 @@ final class AutomationProfile {
         return changed(profile,enabled,"");
     }
     static JSONObject changed(JSONObject profile,boolean enabled,String filename) throws Exception {
-        if(enabled && activationProblem(profile,filename)!=null)throw new IllegalArgumentException(activationProblem(profile,filename));
+        return changed(profile,enabled,filename,"");
+    }
+    static JSONObject changed(JSONObject profile,boolean enabled,String filename,String connectedRepo) throws Exception {
+        String problem=enabled?activationProblem(profile,filename,connectedRepo):null;
+        if(problem!=null)throw new IllegalArgumentException(problem);
         JSONObject copy=new JSONObject(profile.toString());copy.put("enabled",enabled);return copy;
     }
     static List<JSONObject> fromMorphe(String text) throws Exception {

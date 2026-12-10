@@ -1,5 +1,14 @@
 # Cambios
 
+## 0.7.11 · 10 de diciembre de 2026
+
+- Selecciones privadas vinculadas al repositorio, con versión y huellas del paquete de parches y sus metadatos. El asistente verifica el original y guarda estas preparaciones en pausa.
+- Originales de Firefox desde el archivo oficial de Mozilla, con firma de origen fijada y comprobación de compatibilidad. La primera publicación privada requiere un recibo de revisión del candidato exacto.
+- Parcheo de fuentes privadas y firma en runners separados. Los candidatos pendientes de revisión se conservan temporalmente como artefactos privados.
+- Avisos de bloqueo por perfil sin repetir la misma causa, dentro del horario existente de seis horas. Los demás perfiles pueden continuar.
+- Conserva la distinción entre el paquete original y el instalado, incluidos YouTube y Music con cambio de identificador.
+- Verificada la actualización de Manager en Android 17 y el alta de una preparación privada desde el asistente. Las pruebas físicas de Firefox con su VPN y del borrado selectivo al salir siguen pendientes; esta versión no las presenta como completadas.
+
 ## 0.7.10 · Versión estable · 4 de diciembre de 2026
 
 - Promoción de la misma APK firmada que se distribuyó como beta: no requiere reinstalar ni cambiar la firma.

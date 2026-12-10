@@ -28,6 +28,7 @@ final class SourceAppearance {
         TITLES.put("semicoloncolonel/mobile-morphe-patches","Mobile Morphe Patches");
     }
     static String title(String repo){String known=TITLES.get(repo.toLowerCase(Locale.ROOT));return known==null?repo.substring(repo.indexOf('/')+1):known;}
+    static String title(JSONObject source){String repo=source.optString("repository");return source.optBoolean("privateBundle")?source.optString("name","Fuente privada"):title(repo);}
     static boolean official(String repo){return repo.equalsIgnoreCase("MorpheApp/morphe-patches");}
     static int order(String repo){String[] names={"morpheapp/morphe-patches","crimera/piko","rushiranpise/morphe-patches","arandomhooman/hoomans-morphe-patches","ajstrick81/morphe-androidtv-patches","amfakh/fakh-patches","hxreborn/morphe-patches","semicoloncolonel/mobile-morphe-patches"};for(int i=0;i<names.length;i++)if(names[i].equalsIgnoreCase(repo))return i;return 100;}
     static String relative(String stamp,long now){
@@ -64,7 +65,7 @@ final class SourceAppearance {
         for(char value:text.toCharArray()){if(quoted){if(escaped)escaped=false;else if(value=='\\')escaped=true;else if(value=='"')quoted=false;}else if(value=='"')quoted=true;else if(value=='{'||value=='['){if(++depth>48)throw new IllegalArgumentException("Catálogo demasiado complejo");}else if(value=='}'||value==']')depth--;}
     }
     static void enrich(Context c,JSONArray sources){for(int i=0;i<sources.length();i++)try{
-            JSONObject source=sources.getJSONObject(i);String repo=source.getString("repository"),version=source.optString("latest");if(version.isEmpty())continue;
+            JSONObject source=sources.getJSONObject(i);if(source.optBoolean("privateBundle"))continue;String repo=source.getString("repository"),version=source.optString("latest");if(version.isEmpty())continue;
             String key=AppCatalog.digest(repo.toLowerCase(Locale.ROOT)+"/"+version);File dir=new File(c.getCacheDir(),"source-descriptions");dir.mkdirs();File file=new File(dir,key+".json");JSONObject catalog=null;
             if(file.isFile()&&file.length()<4194304)try{catalog=new JSONObject(new String(java.nio.file.Files.readAllBytes(file.toPath()),StandardCharsets.UTF_8));}catch(Exception ignored){}
             if(catalog==null){byte[] data=null;for(String ref:new String[]{version,"main"})try{byte[] candidate=read(rawUrl(repo,ref,"patches-list.json"),2097152);String text=new String(candidate,StandardCharsets.UTF_8);boundedCatalog(text);JSONObject candidateCatalog=new JSONObject(text);if(!candidateCatalog.optString("version").replaceFirst("^v","").equals(version.replaceFirst("^v","")))continue;catalog=candidateCatalog;data=candidate;break;}catch(Exception absent){}if(catalog==null)continue;try(FileOutputStream out=new FileOutputStream(file)){out.write(data);}}

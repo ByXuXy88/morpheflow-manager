@@ -18,6 +18,8 @@ final class MorpheFollow {
         JSONObject p=profileEntry.getJSONObject("profile");AutomationProfile.filename(profileEntry.getString("file"));
         if(!p.getString("package").equals(choice.getString("package")))throw new IllegalArgumentException("La selección pertenece a otra app.");
         if(folder.isEmpty()||!MorpheBridge.backupName(file))throw new IllegalArgumentException("Conecta Morphe y espera a leer una copia válida.");
+        if(PrivatePatchBundle.has(BridgeSelections.profileSources(p)))
+            throw new IllegalArgumentException("Revisa manualmente los parches de la fuente privada en tu repositorio.");
         String identity=sources(BridgeSelections.profileSources(p));if(!identity.equals(sources(NewAppPlan.sourcePlans(choice))))throw new IllegalArgumentException("Las fuentes de Morphe y de la nube son distintas. Revisa primero ese cambio de fuente.");
         String cert=p.optString("expectedPatchedCertificate");if(!cert.matches("[a-fA-F0-9]{64}"))throw new IllegalArgumentException("Primero verifica la firma de esta app.");
         return new JSONObject().put("id",UUID.randomUUID().toString()).put("repository",repo).put("file",profileEntry.getString("file")).put("certificate",cert.toLowerCase(Locale.ROOT)).put("sources",identity).put("folder",folder).put("armed_file",file).put("morphe",AppCatalog.fingerprint(NewAppPlan.sourcePlans(choice))).put("cloud",AppCatalog.fingerprint(BridgeSelections.profileSources(p))).put("status","waiting");
@@ -28,6 +30,7 @@ final class MorpheFollow {
     static String decision(JSONObject config,JSONObject profile,JSONObject incoming,String currentFile)throws Exception{
         if(!profile.optString("package").equals(incoming.optString("package")))return "package";
         if(!config.getString("certificate").equalsIgnoreCase(profile.optString("expectedPatchedCertificate")))return "signature";
+        if(PrivatePatchBundle.has(BridgeSelections.profileSources(profile)))return "source";
         String cloud=AppCatalog.fingerprint(BridgeSelections.profileSources(profile)),morphe=AppCatalog.fingerprint(NewAppPlan.sourcePlans(incoming));
         if(currentFile.compareTo(config.getString("armed_file"))<=0||morphe.equals(config.getString("morphe")))return "unchanged";
         if(!config.getString("sources").equals(sources(NewAppPlan.sourcePlans(incoming)))||!config.getString("sources").equals(sources(BridgeSelections.profileSources(profile))))return "source";

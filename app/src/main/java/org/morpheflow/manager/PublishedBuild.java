@@ -12,6 +12,33 @@ import java.util.*;
 /** Read-only publication evidence; never infers installed patches from versionName alone. */
 final class PublishedBuild {
     static JSONObject sourceState(JSONObject built,JSONObject latest)throws Exception{String version=GitHubClient.stablePatchBundleVersion(latest),digest="";JSONArray assets=latest.getJSONArray("assets");for(int i=0;i<assets.length();i++)if(assets.getJSONObject(i).optString("name").endsWith(".mpp"))digest=assets.getJSONObject(i).optString("digest");boolean sameVersion=version.replaceFirst("^v","").equals(built.getString("version").replaceFirst("^v",""));String state=!sameVersion?"version":!digest.matches("sha256:[a-fA-F0-9]{64}")||!built.optString("sha256").matches("[a-fA-F0-9]{64}")?"unknown":digest.equalsIgnoreCase("sha256:"+built.optString("sha256"))?"same":"bytes";return new JSONObject().put("version",version).put("state",state);}
+    static boolean privateSource(JSONObject source){
+        return source.has("localBundle")||"local".equals(source.optString("type"));
+    }
+
+    static JSONObject localSourceState(JSONObject built,JSONObject verified)throws Exception {
+        String version=verified.getString("version"),state="unknown";
+        if(built.has("localBundle")){
+            JSONObject previous=PrivatePatchBundle.descriptor(built);
+            if(previous.getString("sha256").equalsIgnoreCase(built.optString("sha256"))
+                &&previous.getString("version").equals(built.optString("version"))){
+                if(!version.equals(previous.getString("version")))state="version";
+                else state=verified.getString("sha256").equals(previous.getString("sha256"))
+                    &&verified.getString("metadataSha256").equals(previous.getString("metadataSha256"))?"same":"bytes";
+            }
+        }
+        return new JSONObject().put("version",version).put("state",state);
+    }
+
+    static JSONObject configuredSource(JSONObject profile,String repository)throws Exception {
+        JSONArray sources=BridgeSelections.profileSources(profile);
+        for(int i=0;i<sources.length();i++){
+            JSONObject source=sources.getJSONObject(i);
+            if(repository.equalsIgnoreCase(source.optString("repository")))return source;
+        }
+        return new JSONObject();
+    }
+
     static JSONObject latest(String repo,String filename,JSONObject profile,String token)throws Exception{
         AutomationProfile.filename(filename);
         return latestFromReleases(repo,filename,profile,token,releases(repo,token));
