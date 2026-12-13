@@ -70,15 +70,43 @@ final class NewAppChecks {
         check.test(java.util.regex.Pattern.matches(settings.getString("apkFilterRegEx"),profile.getString("assetName"))&&!java.util.regex.Pattern.matches(settings.getString("apkFilterRegEx"),profile.getString("assetName").replace(".apk","Xapk")),"APK filter escapes the filename and matches only its exact asset");
         check.test(java.util.regex.Pattern.compile(settings.getString("filterReleaseTitlesByRegEx")).matcher("Example (+) 2.0").find()&&settings.getString("allowedSigningCertHashes").equals(personal),"release title escaping and signer pin survive handoff");
         java.io.File appFile=new java.io.File(context.getApplicationInfo().sourceDir);
-        JSONObject actual=OriginalApkInfo.inspect(context,android.net.Uri.fromFile(appFile));
+        JSONObject actual=OriginalApkInfo.inspect(context,android.net.Uri.fromFile(appFile),context.getPackageName());
         check.test(actual.getString("package").equals(context.getPackageName())&&actual.getString("certificateSha256").matches("[0-9a-f]{64}"),"read real APK public identity using Android archive parser");
         check.test(actual.getLong("versionCode")>=7,"read real APK version floor");
         JSONObject installedIdentity=OriginalApkInfo.installed(context,context.getPackageName());
         check.test(actual.getString("certificateSha256").equals(installedIdentity.getString("certificateSha256"))&&actual.getJSONArray("certificateHistory").toString().equals(installedIdentity.getJSONArray("certificateHistory").toString()),"archive inspection retains the current signer and full verified rotation history");
-        String[] leaked=context.getCacheDir().list((dir,name)->name.startsWith("morpheflow-original-"));
+        checkOriginalBundle(context, check, appFile, actual, ".apkm", "base.apk");
+        checkOriginalBundle(context, check, appFile, actual, ".xapk", context.getPackageName() + ".apk");
+        String[] leaked=context.getCacheDir().list((dir,name)->name.startsWith("morpheflow-original-")||name.startsWith("morpheflow-part-"));
         check.test(leaked!=null&&leaked.length==0,"temporary original APK copy is removed after inspection");
         try(java.io.FileOutputStream file=new java.io.FileOutputStream(new java.io.File(context.getCacheDir(),"new-app-profile-fixture.json"))){file.write(profile.toString(2).getBytes(java.nio.charset.StandardCharsets.UTF_8));}
     }
+    private static void checkOriginalBundle(android.content.Context context, AutomationChecks.Check check,
+                                            java.io.File apk, JSONObject expected, String extension, String baseName) throws Exception {
+        java.io.File bundle = java.io.File.createTempFile("original-fixture-", extension, context.getCacheDir());
+        java.io.ByteArrayOutputStream split = new java.io.ByteArrayOutputStream();
+        try (java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(split)) {
+            zip.putNextEntry(new java.util.zip.ZipEntry("lib/arm64-v8a/libfixture.so"));
+            zip.write(1);
+        }
+        try {
+            try (java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(new java.io.FileOutputStream(bundle))) {
+                zip.putNextEntry(new java.util.zip.ZipEntry("split_config.arm64_v8a.apk"));
+                split.writeTo(zip);
+                zip.closeEntry();
+                zip.putNextEntry(new java.util.zip.ZipEntry(baseName));
+                java.nio.file.Files.copy(apk.toPath(), zip);
+            }
+            JSONObject actual = OriginalApkInfo.inspect(context, android.net.Uri.fromFile(bundle), context.getPackageName());
+            check.test(actual.getString("package").equals(expected.getString("package"))
+                && actual.getLong("versionCode") == expected.getLong("versionCode")
+                && actual.getString("certificateSha256").equals(expected.getString("certificateSha256"))
+                && actual.getBoolean("hasNativeLibraries"), extension + " uses the base APK identity and detects native libraries in splits");
+        } finally {
+            bundle.delete();
+        }
+    }
+
     interface Action {void run() throws Exception;}
     private static void reject(AutomationChecks.Check check,Action action,String name) throws Exception {boolean rejected=false;try{action.run();}catch(IllegalArgumentException|GitHubClient.GitHubFailure e){rejected=true;}check.test(rejected,name);}
     private static String repeat(char c){char[] chars=new char[64];java.util.Arrays.fill(chars,c);return new String(chars);}
