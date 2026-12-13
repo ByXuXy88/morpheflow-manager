@@ -77,23 +77,15 @@ final class NewAppChecks {
         check.test(actual.getString("certificateSha256").equals(installedIdentity.getString("certificateSha256"))&&actual.getJSONArray("certificateHistory").toString().equals(installedIdentity.getJSONArray("certificateHistory").toString()),"archive inspection retains the current signer and full verified rotation history");
         checkOriginalBundle(context, check, appFile, actual, ".apkm", "base.apk");
         checkOriginalBundle(context, check, appFile, actual, ".xapk", context.getPackageName() + ".apk");
-        String[] leaked=context.getCacheDir().list((dir,name)->name.startsWith("morpheflow-original-")||name.startsWith("morpheflow-part-"));
+        String[] leaked=context.getCacheDir().list((dir,name)->name.startsWith("morpheflow-original-")||name.startsWith("morpheflow-parts-"));
         check.test(leaked!=null&&leaked.length==0,"temporary original APK copy is removed after inspection");
         try(java.io.FileOutputStream file=new java.io.FileOutputStream(new java.io.File(context.getCacheDir(),"new-app-profile-fixture.json"))){file.write(profile.toString(2).getBytes(java.nio.charset.StandardCharsets.UTF_8));}
     }
     private static void checkOriginalBundle(android.content.Context context, AutomationChecks.Check check,
                                             java.io.File apk, JSONObject expected, String extension, String baseName) throws Exception {
         java.io.File bundle = java.io.File.createTempFile("original-fixture-", extension, context.getCacheDir());
-        java.io.ByteArrayOutputStream split = new java.io.ByteArrayOutputStream();
-        try (java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(split)) {
-            zip.putNextEntry(new java.util.zip.ZipEntry("lib/arm64-v8a/libfixture.so"));
-            zip.write(1);
-        }
         try {
             try (java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(new java.io.FileOutputStream(bundle))) {
-                zip.putNextEntry(new java.util.zip.ZipEntry("split_config.arm64_v8a.apk"));
-                split.writeTo(zip);
-                zip.closeEntry();
                 zip.putNextEntry(new java.util.zip.ZipEntry(baseName));
                 java.nio.file.Files.copy(apk.toPath(), zip);
             }
@@ -101,9 +93,34 @@ final class NewAppChecks {
             check.test(actual.getString("package").equals(expected.getString("package"))
                 && actual.getLong("versionCode") == expected.getLong("versionCode")
                 && actual.getString("certificateSha256").equals(expected.getString("certificateSha256"))
-                && actual.getBoolean("hasNativeLibraries"), extension + " uses the base APK identity and detects native libraries in splits");
+                && actual.getInt("archiveParts") == 1, extension + " uses the original base APK identity");
+            try (java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(new java.io.FileOutputStream(bundle))) {
+                zip.putNextEntry(new java.util.zip.ZipEntry(baseName));
+                java.nio.file.Files.copy(apk.toPath(), zip);
+                zip.closeEntry();
+                zip.putNextEntry(new java.util.zip.ZipEntry("split_config.arm64_v8a.apk"));
+                java.io.ByteArrayOutputStream invalid = new java.io.ByteArrayOutputStream();
+                try (java.util.zip.ZipOutputStream part = new java.util.zip.ZipOutputStream(invalid)) {
+                    part.putNextEntry(new java.util.zip.ZipEntry("lib/arm64-v8a/libfixture.so"));
+                    part.write(1);
+                }
+                invalid.writeTo(zip);
+            }
+            reject(check, () -> OriginalApkInfo.inspect(context, android.net.Uri.fromFile(bundle),
+                context.getPackageName()), extension + " rejects an APK part without a manifest");
         } finally {
             bundle.delete();
+        }
+    }
+
+    static void realOriginalArchives(android.content.Context context, AutomationChecks.Check check) throws Exception {
+        for (String extension : new String[]{".xapk", ".apkm"}) {
+            java.io.File file = new java.io.File(context.getCacheDir(), "original" + extension);
+            String pkg = extension.equals(".xapk") ? "com.vialsoft.radarbot_free" : "com.github.android";
+            JSONObject actual = OriginalApkInfo.inspect(context, android.net.Uri.fromFile(file), pkg);
+            check.test(pkg.equals(actual.getString("package")) && actual.getInt("archiveParts") > 1
+                && actual.getLong("versionCode") > 0 && actual.getString("certificateSha256").matches("[a-f0-9]{64}"),
+                extension + " reads an actual multi-APK package and its signed identity");
         }
     }
 

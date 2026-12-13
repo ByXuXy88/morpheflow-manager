@@ -11,9 +11,11 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.nio.file.Files;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Enumeration;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.zip.ZipEntry;
@@ -63,12 +65,14 @@ final class OriginalApkInfo {
         if (zip.size() > MAX_ENTRIES) throw new IllegalArgumentException("El archivo tiene demasiadas entradas.");
         List<ZipEntry> apks = new ArrayList<>();
         List<ZipEntry> bases = new ArrayList<>();
+        HashSet<String> names = new HashSet<>();
         Enumeration<? extends ZipEntry> entries = zip.entries();
         while (entries.hasMoreElements()) {
             ZipEntry entry = entries.nextElement();
             String path = entry.getName();
             String name = path.substring(path.lastIndexOf('/') + 1).toLowerCase(Locale.ROOT);
             if (entry.isDirectory() || !name.endsWith(".apk")) continue;
+            if (!names.add(name)) throw new IllegalArgumentException("El archivo contiene APK con nombres repetidos.");
             apks.add(entry);
             if (name.equals("base.apk") || name.equals(expectedPackage.toLowerCase(Locale.ROOT) + ".apk")) {
                 bases.add(entry);
@@ -80,19 +84,38 @@ final class OriginalApkInfo {
             throw new IllegalArgumentException("No se pudo identificar un único APK base dentro del archivo.");
         }
         ZipEntry base = apks.size() == 1 ? apks.get(0) : bases.get(0);
-        File part = File.createTempFile("morpheflow-part-", ".apk", context.getCacheDir());
+        File directory = Files.createTempDirectory(context.getCacheDir().toPath(), "morpheflow-parts-").toFile();
+        List<File> extracted = new ArrayList<>();
         try {
-            long remaining = MAX_BYTES - copyEntry(zip, base, part, MAX_BYTES);
-            JSONObject original = inspectApk(context, part);
-            boolean nativeLibraries = hasNative(part);
+            long remaining = MAX_BYTES;
+            File baseFile = null;
+            boolean nativeLibraries = false;
             for (ZipEntry apk : apks) {
-                if (apk == base) continue;
+                File part = new File(directory, "part-" + extracted.size() + ".apk");
+                extracted.add(part);
                 remaining -= copyEntry(zip, apk, part, remaining);
-                nativeLibraries |= hasNative(part);
+                try (ZipFile component = new ZipFile(part)) {
+                    if (component.getEntry("AndroidManifest.xml") == null)
+                        throw new IllegalArgumentException("El paquete contiene una parte que no es un APK válido.");
+                    nativeLibraries |= hasNative(component);
+                }
+                if (apk == base) baseFile = part;
             }
-            return original.put("hasNativeLibraries", nativeLibraries);
+            JSONObject original;
+            if (extracted.size() == 1 || Build.VERSION.SDK_INT < 30) {
+                // Older Android archive parsers may only handle a single APK. The cloud verifies
+                // every downloaded split independently before using it for a build.
+                original = inspectApk(context, baseFile);
+            } else {
+                PackageInfo info = archiveInfo(context, directory);
+                if (info == null || info.splitNames == null || info.splitNames.length != extracted.size() - 1)
+                    throw new IllegalArgumentException("No se pudieron validar las partes del paquete. Comprueba que el XAPK o APKM esté completo.");
+                original = metadata(info).put("name", label(context, info));
+            }
+            return original.put("hasNativeLibraries", nativeLibraries).put("archiveParts", extracted.size());
         } finally {
-            part.delete();
+            for (File part : extracted) part.delete();
+            directory.delete();
         }
     }
 
@@ -119,15 +142,16 @@ final class OriginalApkInfo {
     }
 
     private static JSONObject inspectApk(Context context, File apk) throws Exception {
-        // Some Android versions collect archive certificates only when GET_SIGNATURES is also requested.
-        PackageInfo info = context.getPackageManager().getPackageArchiveInfo(apk.getAbsolutePath(),
-            flags() | PackageManager.GET_SIGNATURES);
+        PackageInfo info = archiveInfo(context, apk);
         if (info == null) throw new IllegalArgumentException("No se pudo leer el APK base del archivo seleccionado.");
         if (info.applicationInfo != null) {
             info.applicationInfo.sourceDir = apk.getAbsolutePath();
             info.applicationInfo.publicSourceDir = apk.getAbsolutePath();
         }
         return metadata(info).put("name", label(context, info));
+    }
+    private static PackageInfo archiveInfo(Context context, File file) {
+        return context.getPackageManager().getPackageArchiveInfo(file.getAbsolutePath(), flags() | PackageManager.GET_SIGNATURES);
     }
     private static JSONObject metadata(PackageInfo info) throws Exception {
         Signature[] signers=Build.VERSION.SDK_INT>=28?(info.signingInfo==null?null:info.signingInfo.getApkContentsSigners()):info.signatures;
@@ -150,8 +174,15 @@ final class OriginalApkInfo {
         for(byte b:bytes)out.append(String.format(java.util.Locale.ROOT,"%02x",b&255));return out.toString();
     }
     private static boolean hasNative(File apk) throws Exception {
-        try(ZipFile zip=new ZipFile(apk)){java.util.Enumeration<? extends java.util.zip.ZipEntry> entries=zip.entries();int count=0;
-            while(entries.hasMoreElements()){if(++count>100000)throw new IllegalArgumentException("El APK tiene demasiadas entradas.");String name=entries.nextElement().getName();if(name.startsWith("lib/")&&name.endsWith(".so"))return true;}
-        }return false;
+        try (ZipFile zip = new ZipFile(apk)) { return hasNative(zip); }
+    }
+    private static boolean hasNative(ZipFile zip) {
+        if (zip.size() > MAX_ENTRIES) throw new IllegalArgumentException("El APK tiene demasiadas entradas.");
+        Enumeration<? extends ZipEntry> entries = zip.entries();
+        while (entries.hasMoreElements()) {
+            String name = entries.nextElement().getName();
+            if (name.startsWith("lib/") && name.endsWith(".so")) return true;
+        }
+        return false;
     }
 }

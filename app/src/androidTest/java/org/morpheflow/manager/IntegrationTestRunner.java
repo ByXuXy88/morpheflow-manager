@@ -23,6 +23,12 @@ public class IntegrationTestRunner extends Instrumentation {
     @Override public void onStart() {
         Bundle result = new Bundle();
         try {
+            if ("true".equals(testArguments.getString("original_archives"))) {
+                NewAppChecks.realOriginalArchives(getTargetContext(), this::check);
+                result.putString("stream", "OK: " + passed + " real original archive checks passed\n");
+                finish(Activity.RESULT_OK, result);
+                return;
+            }
             if("true".equals(testArguments.getString("automatic_ui","false"))){AutomaticChecksUi.run(this,this::check);result.putString("stream","OK: "+passed+" automatic check UI tests passed\n");finish(Activity.RESULT_OK,result);return;}
             if("true".equals(testArguments.getString("automatic_checks","false"))){AutomaticChecksTests.run(this::check);AutomaticChecksTests.durability(getTargetContext(),this::check);result.putString("stream","OK: "+passed+" automatic check recovery tests passed\n");finish(Activity.RESULT_OK,result);return;}
             if("true".equals(testArguments.getString("source_visual_large","false"))){android.content.SharedPreferences appearance=getTargetContext().getSharedPreferences("appearance",0);float old=appearance.getFloat("scale",1);try{appearance.edit().putFloat("scale",1.2f).commit();SourceVisualChecks.run(this,this::check);}finally{appearance.edit().putFloat("scale",old).commit();}result.putString("stream","OK: "+passed+" large-scale source visual checks passed\n");finish(Activity.RESULT_OK,result);return;}

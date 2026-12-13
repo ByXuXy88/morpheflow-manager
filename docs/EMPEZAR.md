@@ -1,6 +1,6 @@
 # Instalación y primeros pasos
 
-Descarga **MorpheFlow-Manager-0.7.10.apk** desde [Releases](https://github.com/ByXuXy88/morpheflow-manager/releases/tag/v0.7.10) e instálala. Necesitas Android 8 o posterior. Es la versión estable firmada, sin modo de depuración. Los archivos Source code que añade GitHub no son la aplicación.
+Descarga el archivo **MorpheFlow-Manager-*.apk** desde la [última versión estable](https://github.com/ByXuXy88/morpheflow-manager/releases/latest) e instálalo. Necesitas Android 8 o posterior. GitHub también ofrece archivos Source code para consultar el código fuente.
 
 Para recibir próximas versiones con Obtainium, importa el archivo **Obtainium-MorpheFlow-Manager.json** adjunto en esa publicación. Incluye las betas, filtra la APK del gestor y configura Shizuku. Revisa y confirma la importación. La instalación silenciosa requiere tener Shizuku operativo y habilitarla en los ajustes de Obtainium. Puedes elegir una comprobación cada hora en Ajustes → Actualizaciones; Android puede retrasarla. Esta frecuencia no modifica el horario de compilación de la nube.
 
@@ -23,8 +23,10 @@ Conserva tu repositorio privado y tu firma. MorpheFlow Manager es su interfaz An
 2. Conecta ese repositorio con una credencial limitada a él. Preparar el motor necesita Contents y Workflows de escritura; configurar la firma, Secrets de escritura; consultar compilaciones, Actions de lectura.
 3. Prepara el motor. Exporta tu propia clave PKCS12 desde Morphe, selecciónala dentro de Flow e introduce su contraseña en el campo protegido. No publiques la clave ni la contraseña.
 4. En Morphe activa la copia automática de selecciones en una carpeta, preferiblemente sin incluir la clave de firma. Conecta esa misma carpeta en Flow con permiso de solo lectura.
-5. Parchea una app en Morphe y espera a su copia, o usa Respaldar ahora. En Flow aparecerá para preparar su automatización: revisa el original, versión, firma y parches.
+5. Parchea una app en Morphe y espera a su copia, o usa Respaldar ahora. En Flow, abre **Preparar automatización** y selecciona un original **APK, XAPK o APKM**. El asistente localiza el APK base y lee la versión y la firma. Revisa los datos y la selección antes de guardar.
 6. Elige si quieres Seguir mis cambios en Morphe. Tras la primera publicación correcta, conecta la app con Obtainium.
+
+El archivo que eliges sirve para comprobar la identidad de la app en el móvil. MorpheFlow guarda esa referencia y busca por su cuenta una compilación original compatible en cada revisión. Si el original viene dividido, el motor comprueba sus partes antes de parchearlo. Obtainium recibe el APK firmado que publica el flujo.
 
 Después de preparar la firma puedes retirar los permisos de Workflows y Secrets que ya no necesites. Conserva Contents de escritura para guardar perfiles y Actions de lectura para consultar ejecuciones. Obtainium necesita su propio acceso a tu repositorio; Flow no le copia su credencial.
 

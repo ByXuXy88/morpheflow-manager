@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.7.12
+
+- Al preparar una automatización, el selector admite originales APK, XAPK y APKM. MorpheFlow identifica el APK base dentro del archivo y lee la versión y el certificado para el perfil.
+- El asistente detecta partes ilegibles o ambiguas. La compilación comprueba las partes del original que descarga antes de parchearlo y sigue entregando un APK firmado a Obtainium.
+
 ## 0.7.11 · 10 de diciembre de 2026
 
 - Selecciones privadas vinculadas al repositorio, con versión y huellas del paquete de parches y sus metadatos. El asistente verifica el original y guarda estas preparaciones en pausa.
