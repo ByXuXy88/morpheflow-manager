@@ -47,15 +47,15 @@ public final class PrepareAppActivity extends AppCompatActivity {
         status=label("Comprobando los requisitos…",15,false);add(status);
         add(label(presetId==null?"1 · Tus selecciones de Morphe":"1 · Selección privada",18,true));selection=label("Comprobando fuente, parches y opciones…",15,false);add(selection);
         if(presetId!=null)add(label("Revisa manualmente las actualizaciones de esta fuente privada en tu repositorio.",14,false));
-        add(label("2 · Comprobar el original",18,true));add(label(choice!=null&&AutomationProfile.MOZILLA_ARCHIVE.equals(choice.optString("originalSource"))?"Selecciona el APK original de Firefox del archivo oficial de Mozilla. MorpheFlow guardará la firma y buscará allí las próximas versiones compatibles.":"Selecciona un APK original de esta app, obtenido de una fuente en la que confíes. Se lee su identidad para fijar la firma correcta. MorpheFlow buscará después los originales compatibles más recientes.",15,false));
-        pick=action("Seleccionar APK original",()->{Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);intent.addCategory(Intent.CATEGORY_OPENABLE);intent.setType("*/*");startActivityForResult(intent,81);});pick.setEnabled(false);
+        add(label("2 · Comprobar el original",18,true));add(label(choice!=null&&AutomationProfile.MOZILLA_ARCHIVE.equals(choice.optString("originalSource"))?"Selecciona el APK original de Firefox del archivo oficial de Mozilla. MorpheFlow guardará la firma y buscará allí las próximas versiones compatibles.":"Selecciona un APK, XAPK o APKM original de esta app, obtenido de una fuente en la que confíes. Se lee su identidad para fijar la firma correcta. MorpheFlow buscará después los originales compatibles más recientes.",15,false));
+        pick=action("Seleccionar archivo original",()->{Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);intent.addCategory(Intent.CATEGORY_OPENABLE);intent.setType("*/*");startActivityForResult(intent,81);});pick.setEnabled(false);
         apkStatus=label("○ Original sin comprobar",14,false);add(apkStatus);
         add(label(presetId==null?"3 · Revisar y automatizar":"3 · Revisar y guardar",18,true));review=label("Primero se comprobarán el repositorio y las firmas.",15,false);add(review);
         try{JSONObject incoming=choice==null||presetId!=null?null:MorpheFollow.choice(this,choice.optString("package"));if(incoming!=null&&MorpheBridge.connected(this)&&AppCatalog.fingerprint(NewAppPlan.sourcePlans(incoming)).equals(AppCatalog.fingerprint(NewAppPlan.sourcePlans(choice)))){followChoices=new com.google.android.material.materialswitch.MaterialSwitch(this);followChoices.setText("Seguir mis cambios en Morphe");followChoices.setTextColor(style.ink);followChoices.setChecked(true);add(followChoices);add(label("Después de esta preparación, también se copiarán tus próximos cambios de parches y opciones. Puedes desactivarlo aquí o desde la ficha de la app.",14,false));}}catch(Exception ignored){}
         save=action(presetId==null?"Automatizar esta app":"Guardar preparación",()->confirm());save.setEnabled(false);
         action("Problemas y soluciones",()->TroubleshootingActivity.open(this,"write"));
         action("Abrir Morphe",()->{Intent intent=getPackageManager().getLaunchIntentForPackage("app.morphe.manager");if(intent!=null){recheckAfterMorphe=true;startActivity(intent);}});
-        add(label("El APK seleccionado se revisa temporalmente en este móvil. En tu repositorio privado se guardan las selecciones, sus opciones y las firmas públicas; la clave privada y el archivo APK no se envían desde este asistente.",14,false));
+        add(label("El archivo seleccionado se revisa temporalmente en este móvil. En tu repositorio privado se guardan las selecciones, sus opciones y las firmas públicas; la clave privada y el archivo original no se envían desde este asistente.",14,false));
         setContentView(root);shell.post(()->ViewCompat.requestApplyInsets(shell));requirements();
     }
     private int dp(int n){return style.dp(n);}
@@ -120,9 +120,9 @@ public final class PrepareAppActivity extends AppCompatActivity {
     private void inspectPendingOriginal(){
         if(!requirementsReady||pendingOriginal==null||busy)return;
         final android.net.Uri selected=pendingOriginal;pendingOriginal=null;
-        busy=true;pick.setEnabled(false);save.setEnabled(false);plan=null;apkStatus.setTextColor(style.muted);apkStatus.setText("Leyendo la identidad del APK…");
+        busy=true;pick.setEnabled(false);save.setEnabled(false);plan=null;apkStatus.setTextColor(style.muted);apkStatus.setText("Leyendo la identidad del archivo original…");
         worker.execute(()->{try{
-            JSONObject original=OriginalApkInfo.inspect(this,selected);JSONObject prepared=NewAppPlan.build(choice,original,installed,certificate,repository);
+            JSONObject original=OriginalApkInfo.inspect(this,selected,choice.getString("package"));JSONObject prepared=NewAppPlan.build(choice,original,installed,certificate,repository);
             post(()->{plan=prepared;appTitle.setText(prepared.optJSONObject("profile").optString("name"));busy=false;pick.setEnabled(true);save.setEnabled(true);apkStatus.setTextColor(green());apkStatus.setText("✓ Identidad del APK original leída\nVersión del archivo: "+original.optString("versionName"));JSONObject profile=prepared.optJSONObject("profile");review.setText("Repositorio: "+repository+"\n"+(AutomationProfile.enabled(profile)?"Se conservan los parches y opciones elegidos. MorpheFlow no bajará de la versión de referencia verificada.":pausedPreparationInfo(profile)));status.setTextColor(style.muted);status.setText("Revisa tu selección antes de guardar el perfil en GitHub.");});
         }catch(Exception e){post(()->{busy=false;pick.setEnabled(true);save.setEnabled(false);apkStatus.setTextColor(red());apkStatus.setText("✕ "+message(e));});}});
     }

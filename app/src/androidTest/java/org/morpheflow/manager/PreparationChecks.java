@@ -50,7 +50,7 @@ final class PreparationChecks {
             java.util.List<android.view.accessibility.AccessibilityNodeInfo> cancel=dialog.findAccessibilityNodeInfosByText("Cancelar");
             check.test(!cancel.isEmpty()&&cancel.get(0).performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK),"review can be canceled without a cloud write");test.waitForIdleSync();
             onMain(test,()->invoke(screen,"requirementsFailed",new Class<?>[]{Exception.class},new IllegalArgumentException("Prueba local: verificación rechazada")));
-            check.test(!enabled(test,screen,"Automatizar esta app")&&!enabled(test,screen,"Seleccionar APK original"),"failed recheck invalidates a previously prepared plan and both actions");
+            check.test(!enabled(test,screen,"Automatizar esta app")&&!enabled(test,screen,"Seleccionar archivo original"),"failed recheck invalidates a previously prepared plan and both actions");
             check.test(text(test,screen,"✕ Prueba local: verificación rechazada"),"failed recheck replaces the old successful status");
         }finally{
             if(activity!=null){final Activity closing=activity;test.runOnMainSync(closing::finish);}
