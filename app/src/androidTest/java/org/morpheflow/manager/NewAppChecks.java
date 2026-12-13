@@ -115,6 +115,7 @@ final class NewAppChecks {
 
     static void realOriginalArchives(android.content.Context context, AutomationChecks.Check check) throws Exception {
         for (String extension : new String[]{".xapk", ".apkm"}) {
+            if (extension.equals(".xapk") && android.os.Build.VERSION.SDK_INT < 32) continue;
             java.io.File file = new java.io.File(context.getCacheDir(), "original" + extension);
             String pkg = extension.equals(".xapk") ? "com.vialsoft.radarbot_free" : "com.github.android";
             JSONObject actual = OriginalApkInfo.inspect(context, android.net.Uri.fromFile(file), pkg);

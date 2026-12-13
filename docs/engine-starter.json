@@ -1,5 +1,5 @@
 {
-  "sha256": "d476532ea3a1c84de9f727d5602684f7787f5b20da83a4f7d2eb91e95ff29b6c",
+  "sha256": "ed561d181dfb3ab6990ae86fc5d44980c73a625b47bf033d8f4e17638eb2c67c",
   "files": {
     ".github/workflows/reddit.yml": "d4781f6f2160321570b94c2235ffba3a4d0dd1d1d10d40c36aecbe8d6f42b50b",
     ".github/workflows/validate.yml": "66d2512d0b9385131c4807a6841b98659dc1a7558b04417ebedcfb0422bdad95",
@@ -10,10 +10,10 @@
     "package.json": "31da3aa07aaf6af14f3f016b41c9f7ea6c131f36fae7703b2420b9a1e73a17c3",
     "profiles/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "requirements.txt": "3e8734aad23c5ba23497831c38cdfb888ec3a52d00614d17a5521656d2e47d91",
-    "scripts/build.mjs": "e4fcb98f8bfd1a7a4e605a1841912b646c835dc53f93ef48f5b332076b343602",
+    "scripts/build.mjs": "85c858fbc9abc7835fa5b127f5ff136ad09e6731b340ba30800a7512e3796938",
     "scripts/check-profile.mjs": "087c0a411adddbc4e98aab667ce0c6c5f1276ef774482fe58c7fe4298e1ea312",
     "scripts/client-link.mjs": "abfb3f665871c68685bf7e7ccf5bc884332cbc48cef729559a4fdd70dd2c23f5",
-    "scripts/download_original.py": "c270af591152d181108a90706228f27b1002e6004d1bc68db5e88bf4287faccb",
+    "scripts/download_original.py": "5fa2593aeedaea0ceeb940615279555b8b40ca5224cbe8c30582ee78f0950a1f",
     "scripts/finalize-local.mjs": "7342adcaef3314af72c5a4c2cb807041b03a57f8b1096b4b1007ae3ce7565e21",
     "scripts/generate-clients.mjs": "4229d129ed4ad42557ba69426bb1e50ce218b79d6e1e7ce3cdf6c5ef8ff42709",
     "scripts/incident-policy.mjs": "dabbc72f930dee226917ab72e38e174c03889b820a5c69921b51e7ad4ae742ff",
@@ -22,6 +22,7 @@
     "scripts/local-candidate-policy.mjs": "7d5edeaf80224febf54c6d1c83bfd25d90aaf359001fcec519567198a6e8f7b4",
     "scripts/mozilla_original.py": "ac2d42c17a990af84f8dd98bff2b16974eae0c53361b71b825127fd3071ab51b",
     "scripts/native_libraries.py": "91a13fdc0f153a637d3550e82d4c9428fbd221a4f09f9e04c02f1581fbcf0d11",
+    "scripts/original_bundle.py": "8791be6dbc5538f91111478567d2ffecf531a34f11c408b08df8204305225589",
     "scripts/original_identity.py": "6d441d94c63581a5d32176f85697ff1cfd8c45d776f999fc3550c4710ba7fd69",
     "scripts/policy.mjs": "1ee7e1e06ebca48b12ccb17842fc6d7036011bec478a874e478fc27faffe108e",
     "scripts/profiles.mjs": "01999f3bb9b12f68c7035a98e3e12c5f152c7460e208772cadcf0a870b525c98",
@@ -32,14 +33,15 @@
     "test/local-candidate.test.mjs": "35d51986de25da75a083cf261b80a158547f3cae56437142963c62ad16c801f9",
     "test/policy.test.mjs": "014f70ed8e36e3a3a0334b48086116d29c924a5a746464da2f0385ba88b70148",
     "test/sources.test.mjs": "440a064a506c6e406247373279d448b67fc56f1a04f251025f8c784e36606db1",
-    "test/test_download_retry.py": "aa4bea0b4ff9911805ce2d823e29e7eafb3b48fbf846930e0f85fce4f756f4e3",
+    "test/test_download_retry.py": "b20257502aec2d1291289c6c17e34d8d25bc4812d57b81df966202e5accb1c1a",
     "test/test_latest_original.py": "c5a312f89b894c96e15f845fea8e55404eaa12f7902537888540d039a52deeb2",
     "test/test_mozilla_original.py": "a238852638e763d13c9757524bd4a02cf5a13174d0e01708e054e1f1d2009ad9",
     "test/test_native_libraries.py": "2b6677f00e9fe9f88293aaba6ba042984022bcb6c1a8191ee32f13f078874d4a",
+    "test/test_original_bundle.py": "0edd7bb2a148aefa52b0d315c911dd5b5ca544a642a66a31849b47e4e8a7c4a8",
     "test/test_original_identity.py": "fba09761f3fbc92bf2fc942a24adc3a316b3aac5aacd593dcaa05330d44bac16",
-    "test/test_original_provider_boundary.py": "5f2b82bc9c3920c2fb55abe222c59cc354d71b3b4c16de943c435d209f4ee3b1",
+    "test/test_original_provider_boundary.py": "4c16136cf342a8d2d9fd7e96a30fa55fa97deb4cddff38a437966071a57a281b",
     "vendor/morpheflow/LICENSE": "d7164da09553c04611de1063cc0454ee19c5a5a7168d538ffc0c9b7620bf5a00",
     "vendor/morpheflow/apkpure_fetcher.py": "2c1813281fe0dc47740e86eb78e3bc16f51fd13c88a36407fc1a17b5fd4c406b",
-    "vendor/morpheflow/downloader.py": "48d331a3ebdea641b82f80fc699fffc5e5d98605560507ae5f458ed4ba184096"
+    "vendor/morpheflow/downloader.py": "1cafae8861e8f6747c8c5c7064d97f535a5800f25b0c998401b71459758eea4e"
   }
 }
