@@ -76,6 +76,7 @@ public final class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         FlowStyle.apply(this);
         super.onCreate(savedInstanceState);
+        PatchReviewStore.schedule(this);
         preferences = getSharedPreferences(PREFS, MODE_PRIVATE);
         MorpheBridge.prefs(this).registerOnSharedPreferenceChangeListener(bridgeChanged);SourceCatalog.prefs(this).registerOnSharedPreferenceChangeListener(sourceCountChanged);
         getOnBackPressedDispatcher().addCallback(this,backHandler);
@@ -280,6 +281,7 @@ public final class MainActivity extends AppCompatActivity {
                 break;
             case "Notificaciones":
                 heading("Notificaciones del sistema","info");
+                setting("Revisión de actualizaciones","Consultar cambios de parches y gestionar los avisos","download",()->startActivity(new Intent(this,PatchReviewActivity.class)));
                 setting("MorpheFlow Manager","Abrir ajustes de Android para esta app","settings",()->notificationSettings(getPackageName()));
                 setting("Obtainium","Avisos de comprobación e instalación","apps",()->notificationSettings(OBTAINIUM_PACKAGE));
                 setting("Shizuku","Avisos del servicio privilegiado","settings",()->notificationSettings(isInstalled(SHIZUKU_PACKAGE)?SHIZUKU_PACKAGE:SHIZUKU_OFFICIAL_PACKAGE));break;
@@ -324,6 +326,7 @@ public final class MainActivity extends AppCompatActivity {
                 setting("Opciones de parches","Selecciones y fuentes en Morphe","settings",()->submenu("Parcheo"));
                 setting("Instalación","Obtainium y Shizuku","download",()->submenu("Instalación"));
                 heading("Actualizaciones","download");
+                setting("Revisión de actualizaciones","Bandeja de candidatos con cambios de parches","download",()->startActivity(new Intent(this,PatchReviewActivity.class)));
                 setting("Conexiones","Morphe, GitHub, Obtainium y firma","cloud",()->submenu("Conexiones"));
                 setting("Cómo se sincroniza","Selecciones, parches e instalación al día","sources",()->TroubleshootingActivity.open(this,"updates"));
                 setting("Problemas y soluciones","Ayuda paso a paso para conectar y automatizar","info",()->TroubleshootingActivity.open(this,null));
