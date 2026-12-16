@@ -14,4 +14,4 @@ Las decisiones se guardan en el repositorio privado. El ciclo siguiente solo apl
 
 - Motor: `node --test test/*.test.mjs`.
 - Android: `gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug`.
-- Prueba de interfaz preparada en `PatchReviewUiChecks`, con el parámetro de instrumentación `patch_review`. Su ejecución y las capturas requieren que la compilación de pruebas esté disponible en un Android de QA.
+- Prueba de interfaz preparada en `PatchReviewUiChecks`, con el parámetro de instrumentación `patch_review_ui`. Su ejecución y las capturas requieren que la compilación de pruebas esté disponible en un Android de QA.
