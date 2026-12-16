@@ -23,6 +23,18 @@ public class IntegrationTestRunner extends Instrumentation {
     @Override public void onStart() {
         Bundle result = new Bundle();
         try {
+            if ("true".equals(testArguments.getString("patch_review_ui"))) {
+                PatchReviewUiChecks.run(getTargetContext(), this::check);
+                if ("true".equals(testArguments.getString("patch_review_device"))) {
+                    PatchReviewDeviceChecks.run(this, this::check);
+                }
+                if ("true".equals(testArguments.getString("patch_review_disabled"))) {
+                    PatchReviewDeviceChecks.withoutNotifications(this, this::check);
+                }
+                result.putString("stream", "OK: " + passed + " patch review presentation checks passed\n");
+                finish(Activity.RESULT_OK, result);
+                return;
+            }
             if ("true".equals(testArguments.getString("original_archives"))) {
                 NewAppChecks.realOriginalArchives(getTargetContext(), this::check);
                 result.putString("stream", "OK: " + passed + " real original archive checks passed\n");
