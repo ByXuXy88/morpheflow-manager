@@ -14,4 +14,5 @@ Las decisiones se guardan en el repositorio privado. El ciclo siguiente solo apl
 
 - Motor: `node --test test/*.test.mjs`.
 - Android: `gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug`.
-- Prueba de interfaz preparada en `PatchReviewUiChecks`, con el parámetro de instrumentación `patch_review_ui`. Su ejecución y las capturas requieren que la compilación de pruebas esté disponible en un Android de QA.
+- En el emulador Android 16 se ejecutaron 12 comprobaciones con avisos permitidos (`patch_review_ui=true`, `patch_review_device=true`) y 9 con el permiso de avisos revocado (`patch_review_ui=true`, `patch_review_disabled=true`). Incluyen comprobaciones de presentación compartidas.
+- Las [notificaciones nativas](qa-patch-review/aviso-android.png) aparecieron juntas. Al pulsar la de YouTube Music se abrió su [detalle de candidato](qa-patch-review/detalle-candidato.png), con las tres listas. Los candidatos y cambios de las capturas son datos de prueba. Estas comprobaciones no escriben decisiones en un repositorio remoto.
